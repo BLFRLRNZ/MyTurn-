@@ -24,6 +24,6 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated;
 alter default privileges in schema public grant all on sequences to anon, authenticated;
 SQL
-for f in 20261111000000_account_promemoria 20261125180000_aziende 20261125210000_turni_squadra; do
+for f in 20261111000000_account_promemoria 20261125180000_aziende 20261125210000_turni_squadra 20261201120000_turni_pronti; do
   $P -d myturn -v ON_ERROR_STOP=1 -f supabase/migrations/$f.sql 2>&1 | grep -v "NOTICE:  policy" || true; done
 $P -d myturn -f "$1" 2>&1 | sed -e 's/^psql:[^:]*:[0-9]*: //' | grep -E "NOTICE|ERROR|FAIL" | sed 's/^NOTICE:  //'

@@ -202,4 +202,68 @@ const pub=(m,k)=>DB.shifts.find(s=>s.member_id===m&&s.day===k);
     await p.screenshot({path:path.join(OUT,'biz_turni_casella_'+w+(dark?'_dark':'')+'.png')});
     ok(!p.errs.length,tag+': nessun errore '+p.errs.join('|'));await p.context().close();}
 
+  // --- 9. turni pronti dell'azienda: li scrive il titolare, li usa anche il responsabile
+  {const p=await device('A',{w:1280,h:900});await plan(p,N);
+    ok(/Ora sono i tuoi turni rapidi/.test(await txt(p,'#tmBody'))&&await p.isVisible('#plTpl'),'prima: i turni rapidi di Anna, e il pulsante per quelli dell\'azienda');
+    await p.click('#plTpl');await p.waitForTimeout(250);
+    ok((await p.$$eval('.tplcard',c=>c.length))===3&&/ho messo i tuoi turni rapidi/.test(await txt(p,'#tmBody')),'si parte dai suoi 3 turni rapidi');
+    await p.fill('#tpN0','Apertura');await p.fill('#tpC0','a');await p.fill('#tpT0','07:00');await p.fill('#tpD0','8');
+    await p.fill('#tpN1','Chiusura');await p.fill('#tpC1','C');await p.fill('#tpT1','15:00');await p.fill('#tpD1','8');
+    await p.click('.tplcard:nth-of-type(3) [data-del]');await p.waitForTimeout(150);
+    await p.click('#tpAdd');await p.waitForTimeout(150);await p.fill('#tpN2','Spezzato');await p.fill('#tpT2','10:00');await p.fill('#tpD2','4');
+    await p.check('#tpS2');await p.fill('#tpT22','18:00');await p.fill('#tpD22','4');
+    await p.fill('#tpN1','');await p.click('#tmActs .btn.primary');await p.waitForTimeout(300);
+    ok(/Controlla il turno numero 2/.test(await txt(p,'#tmStatus')),'senza nome: '+await txt(p,'#tmStatus'));
+    await p.fill('#tpN1','Chiusura');await p.click('#tmActs .btn.primary');await p.waitForTimeout(900);
+    const ps=DB.teams[0].settings.presets;
+    ok(ps&&ps.length===3&&ps[0].n==='Apertura'&&ps[0].c==='A'&&ps[0].t==='07:00'&&ps[2].t2==='18:00'&&ps[2].d2===4&&!ps[2].c,'sul server: '+JSON.stringify(ps));
+    ok(/Turni pronti salvati/.test(await txt(p,'#tmStatus'))&&!/Ora sono i tuoi turni rapidi/.test(await txt(p,'#tmBody')),'tornati alla tabella: '+await txt(p,'#tmStatus'));
+    ok(/Apertura\s*07–15/.test(await txt(p,'#tm .plbrush [data-b="p0"]'))&&/10–14 18–22/.test(await txt(p,'#tm .plbrush [data-b="p2"]')),'turni pronti: '+await txt(p,'#tm .plbrush'));
+    // la casella a mano propone i turni pronti, anche spezzati
+    await p.click(cell(sara,K[6]));await p.waitForTimeout(250);
+    ok((await p.$$eval('#tmBody [data-t]',c=>c.length))===3,'la casella propone i 3 turni pronti');
+    await p.click('#tmBody [data-t="2"]');ok(await p.isChecked('#plSp')&&(await p.inputValue('#plS2'))==='18:00','Spezzato: anche il secondo orario');
+    await p.click('#tmActs .btn.primary');await settle(p);
+    const sp=draft(sara,K[6]);ok(sp&&sp.v.s==='10:00'&&sp.v.s2==='18:00'&&sp.v.d2===4,'turno spezzato in bozza: '+JSON.stringify(sp&&sp.v));
+    ok(!p.errs.length,'turni pronti: nessun errore '+p.errs.join('|'));await p.context().close();
+    const m=await device('C',{w:1280,h:900});await plan(m,N);
+    ok(!(await m.$('#plTpl'))&&/Apertura/.test(await txt(m,'#tm .plbrush'))&&!/turni rapidi/.test(await txt(m,'#tmBody')),'il responsabile usa i turni dell\'azienda e non li cambia');
+    await m.context().close();}
+
+  // --- 10. il mese al computer: sigle, ripeti i primi 7 giorni, avvisi, Pubblica il mese
+  {const p=await device('A',{w:1280,h:900});await plan(p,0);
+    ok(await p.isVisible('.plmode'),'al computer si può scegliere Settimana o Mese');
+    await p.click('.plmode input[value="m"]');await p.waitForTimeout(700);
+    const want=(x=>x.charAt(0).toUpperCase()+x.slice(1))(MON.toLocaleDateString('it-IT',{month:'long',year:'numeric'}));
+    for(let i=0;i<4&&(await txt(p,'.plnav b'))!==want;i++){await p.click('#plNext');await p.waitForTimeout(600);}
+    const MK=[...Array(new Date(MON.getFullYear(),MON.getMonth()+1,0).getDate())].map((_,i)=>key(new Date(MON.getFullYear(),MON.getMonth(),i+1))),inM=d=>d>=MK[0]&&d<=MK[MK.length-1];
+    ok((await txt(p,'.plnav b'))===want&&(await p.$$eval('.plmonth .plc[data-m="0"]',c=>c.length))===MK.length,'il mese di '+want+': '+MK.length+' colonne');
+    ok((await p.$$eval('.plmonth .plh.we',c=>c.length))>=8&&/A/.test(await txt(p,'#tm .plbrush [data-b="p0"] .pcode')),'sabati e domeniche in grigio, sigle sui turni pronti');
+    ok((await txt(p,'.plmonth .plc[data-m="'+ROW[luca]+'"][data-k="'+K[0]+'"]'))==='14','casella con un orario fuori dai turni pronti: l\'ora d\'inizio');
+    await p.click('#plDiscard');await p.click('#plDiscard');await p.waitForTimeout(800);
+    ok(!DB.draft.some(x=>inM(x.day)),'bozza del mese buttata');
+    await p.click('#tm .plbrush [data-b="p0"]');for(const k of MK.slice(0,7))await p.click('.plmonth .plc[data-m="'+ROW[sara]+'"][data-k="'+k+'"]');
+    await p.click('#tm .plbrush [data-b="p0"]');await settle(p);
+    ok((await txt(p,'.plmonth .plc[data-m="'+ROW[sara]+'"][data-k="'+MK[3]+'"]'))==='A','nella casella la sigla A');
+    await p.click('#plRep');ok(/Tocca di nuovo per ripetere/.test(await txt(p,'#plRep')),'ripetere chiede un secondo tocco');
+    await p.click('#plRep');await p.waitForTimeout(1500);
+    const sd=DB.draft.filter(x=>x.member_id===sara&&inM(x.day));
+    ok(sd.length===MK.length&&sd.every(x=>x.v.s==='07:00'),'Sara: apertura tutti i '+MK.length+' giorni ('+sd.length+')');
+    ok(/Ripetuti \d+ giorni/.test(await txt(p,'#tmStatus'))&&await p.$('.plmonth .plhrs.ov'),'stato: '+await txt(p,'#tmStatus')+'; Sara oltre il contratto');
+    ok(/Sara Verdi: 56 ore nella settimana del/.test(await txt(p,'.plwarn')),'avviso sulle ore di legge nel mese');
+    ok(!(await overflow(p,'#tm')).length,'1280: il mese sta nel pannello '+(await overflow(p,'#tm')).join(','));
+    await p.screenshot({path:path.join(OUT,'biz_turni_mese_1280.png')});
+    await p.click('#tmActs .btn.primary');await p.waitForTimeout(1000);
+    ok(!DB.draft.some(x=>inM(x.day))&&DB.shifts.filter(x=>x.member_id===sara&&inM(x.day)&&x.v.s==='07:00').length===MK.length&&/Pubblicati/.test(await txt(p,'#tmStatus')),'Pubblica il mese: '+await txt(p,'#tmStatus'));
+    await p.setViewportSize({width:1000,height:800});await p.waitForTimeout(500);
+    ok(await p.$('.plmonth')&&!(await overflow(p,'#tm')).length,'1000 px: il mese sta ancora nel pannello '+(await overflow(p,'#tm')).join(','));
+    await p.setViewportSize({width:900,height:800});await p.waitForTimeout(500);
+    ok(!(await p.$('.plmonth'))&&!(await p.$('.plmode'))&&await p.$('.plgrid'),'900 px: si torna alla settimana');
+    ok(!p.errs.length,'mese: nessun errore '+p.errs.join('|'));await p.context().close();
+    for(const w of [430,320]){const q2=await device('A',{w});await plan(q2,0);if(w===430)ok(!(await q2.$('.plmode')),'sul telefono niente mese');
+      await q2.click('#plTpl');await q2.waitForTimeout(300);
+      ok((await q2.$$eval('.tplcard',c=>c.length))===3&&!(await overflow(q2,'#tm')).length,w+': turni pronti dell\'azienda dentro lo schermo '+(await overflow(q2,'#tm')).join(','));
+      await q2.screenshot({path:path.join(OUT,'biz_turni_pronti_'+w+'.png')});
+      ok(!q2.errs.length,w+': nessun errore '+q2.errs.join('|'));await q2.context().close();}}
+
   console.log(fail?fail+' FALLITI':'tutto ok');await b.close();process.exit(fail?1:0);})();

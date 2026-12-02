@@ -483,6 +483,12 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 .plc:focus-visible{outline:2px solid var(--ink)}.plc.dr::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .plc.wr{box-shadow:inset 0 0 0 2px var(--warn)}.plc .nt{position:absolute;bottom:4px;right:5px;width:5px;height:5px;border-radius:2px;background:currentColor;opacity:.6}
 .plhrs{display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);text-align:center}.plhrs.ov{color:var(--warn);font-weight:700}
+.plmode{max-width:280px}.plh.we{background:var(--sunken);border-radius:8px}.plh.hol{color:var(--holiday)}
+.plmonth{gap:2px}.plmonth .plh{display:flex;flex-direction:column;align-items:center;padding:3px 0;font-size:11px;letter-spacing:0}.plmonth .plh small{font-size:9.5px;opacity:.8}
+.plmonth .plc{min-height:30px;border-radius:6px;font-size:11px;padding:0;letter-spacing:-.01em}.plmonth .plc.dr::after{top:2px;right:2px;width:4px;height:4px}
+.plmonth .plname{font-size:13px}.plmonth .plname small{font-size:11px}.plmonth .plhrs{font-size:12px}.plmonth .plfoot{font-size:11px;padding:4px 0}
+.pcode{font:700 11px/1 var(--mono);padding:3px 4px;border-radius:5px;background:var(--sunken)}
+.tplcard{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px}.tplcard .row>.field.tpn{flex:3 1 150px}.tplcard .row>.field.tpc{flex:0 0 72px}.tplcard .linkbtn{align-self:flex-start}
 .plfoot{font-size:12.5px;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:6px 0}.plfoot.lab{justify-content:flex-start}
 .plfoot.n{font-weight:700;color:var(--ink);border-radius:10px}.plfoot.wr{box-shadow:inset 0 0 0 2px var(--warn)}
 .pldays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -2711,6 +2717,7 @@ function coErr(e){const m=String(e&&e.message||"");
     /forbidden/.test(m)?t("Non hai i permessi per farlo."):
     /bad range/.test(m)?t("Si possono cambiare solo i turni da due mesi fa a un anno da oggi."):
     /bad shift/.test(m)?t("Controlla l'inizio e le ore del turno."):
+    /bad preset/.test(m)?t("Controlla i turni pronti: ognuno ha un nome, un inizio e le ore."):
     /not found/.test(m)?t("Questa persona non è più nella squadra: riapri la squadra."):
     e&&e.status===401?t("Accedi di nuovo all'account e riprova."):
     t("Non riesco a raggiungere il server. Controlla la connessione e riprova.");}
@@ -2785,7 +2792,8 @@ async function coCreate(){const name=$("coTeamName").value.trim(),me=$("coMyName
 function coTeamLoad(){
   if(!coTeamJs)coTeamJs=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="team.js?v="+APP_VERSION;
     s.onload=()=>{try{ok(window.MyTurnTeamInit({t,tn,esc,sbFetch,openDlg,unlockPage,toast,ctryName,coLoad,coErr,coFmt,coRoleName,SITE,NATIVE,CAP,
-      loc:()=>LOC,ctrys:()=>CTRYS,presets:()=>S.settings.presets.filter(p=>p.j!==2),stdHours,keyOf,dateOf,addDays,monday,toMin,kshort,kind,slot,fWDd,fWDM,lawWeek}));}catch(e){coTeamJs=null;ko(e);}};
+      loc:()=>LOC,ctrys:()=>CTRYS,presets:()=>S.settings.presets.filter(p=>p.j!==2),stdHours,keyOf,dateOf,addDays,monday,toMin,kshort,kind,slot,fWDd,fWDM,lawWeek,showField,
+      hol:k=>holidays(+k.slice(0,4))[k]||""}));}catch(e){coTeamJs=null;ko(e);}};
     s.onerror=()=>{coTeamJs=null;s.remove();ko(new Error("team.js"));};document.head.appendChild(s);});
   return coTeamJs;}
 async function coOpenTeam(c,fresh){if(!c)return;

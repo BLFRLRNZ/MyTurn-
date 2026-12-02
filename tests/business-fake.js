@@ -16,6 +16,9 @@ function clean(v){const k=v&&v.k;if(!['w','r','f','p','m'].includes(k))throw new
   else if(k==='p'&&v.h!=null&&v.h!=='')o.h=lim(v.h,8);
   if(String(v.n||'').trim())o.n=String(v.n).trim().slice(0,120);return jb(o);}
 const notice=l=>({it:'Ci sono turni nuovi o cambiati per te. Apri MyTurn per vederli.'}[String(l||'it').toLowerCase().split('-')[0]]||'You have new or changed shifts. Open MyTurn to see them.');
+// turni pronti dell'azienda (team_preset_clean)
+function tplClean(x){const n=String(x&&x.n||'').trim().slice(0,24);if(!x||typeof x!=='object'||Array.isArray(x)||!n||!HM.test(x.t||''))throw new E('bad preset');
+  const o={n,t:x.t,d:lim(x.d,8)};if(String(x.c||'').trim())o.c=String(x.c).trim().slice(0,3);if(HM.test(x.t2||'')){o.t2=x.t2;o.d2=lim(x.d2,4);}return jb(o);}
 // filtri di PostgREST usati dall'app: colonna=eq.x, day=gte.x, day=lte.x
 const filt=u=>{const F=[];for(const [c,v] of u.searchParams){const m=/^(eq|gte|lte)\.(.*)$/.exec(v);if(!m||['select','order','limit'].includes(c))continue;
   F.push(s=>m[1]==='eq'?String(s[c])===m[2]:m[1]==='gte'?s[c]>=m[2]:s[c]<=m[2]);}return s=>F.every(f=>f(s));};
@@ -67,8 +70,10 @@ const RPC={
       .forEach(m=>DB.notices.push({user_id:m.user_id,title:t.name,body:notice(DB.profiles[m.user_id])}));
     return n;},
   team_draft_discard:(u,b)=>{const me=role(b.p_team,u);if(!me||me==='dipendente')throw new E('forbidden');DB.draft=DB.draft.filter(s=>!(s.team_id===b.p_team&&s.day>=b.p_from&&s.day<=b.p_to));return null;},
-  team_settings_set:(u,b)=>{if(role(b.p_team,u)!=='titolare')throw new E('forbidden');const t=DB.teams.find(t=>t.id===b.p_team);
-    if('min' in b.p_settings)t.settings=Object.assign({},t.settings,{min:Math.min(50,Math.max(0,parseInt(b.p_settings.min)||0))});return null;},
+  team_settings_set:(u,b)=>{if(role(b.p_team,u)!=='titolare')throw new E('forbidden');const t=DB.teams.find(t=>t.id===b.p_team),x={};
+    if('min' in b.p_settings)x.min=Math.min(50,Math.max(0,parseInt(b.p_settings.min)||0));
+    if('presets' in b.p_settings){const ps=b.p_settings.presets;if(!Array.isArray(ps)||ps.length>12)throw new E('bad preset');x.presets=ps.map(tplClean);}
+    t.settings=Object.assign({},t.settings,x);return null;},
 };
 const CALLS=[];
 async function fake(r){const req=r.request(),u=new URL(req.url()),tok=(req.headers()['authorization']||'').replace(/^Bearer /,''),uid=USERS[tok]&&USERS[tok].id;
