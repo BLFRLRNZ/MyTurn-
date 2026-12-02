@@ -10,39 +10,46 @@ const {USERS,DB,RPC,fake}=require('./business-fake');
 (async()=>{const b=await chromium.launch();let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
   async function device(who,o={}){const ctx=await b.newContext({viewport:{width:o.w||430,height:932},locale:'it-IT',colorScheme:o.dark?'dark':'light'});const p=await ctx.newPage();
     p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.route('https://test.supabase.co/**',fake);
-    await p.addInitScript(([who,U])=>{window.__MYTURN_SUPA={url:'https://test.supabase.co',key:'anon',vapid:'x'};
-      if(!localStorage.getItem('myturn-v1')){localStorage.setItem('myturn-tour','1');localStorage.setItem('myturn-lang','it');
+    await p.addInitScript(([who,U,L])=>{window.__MYTURN_SUPA={url:'https://test.supabase.co',key:'anon',vapid:'x'};
+      if(!localStorage.getItem('myturn-v1')){localStorage.setItem('myturn-tour','1');localStorage.setItem('myturn-lang',L||'it');
         localStorage.setItem('myturn-v1',JSON.stringify({days:{},settings:{setup:1,country:'IT'}}));
-        if(who)localStorage.setItem('myturn-auth',JSON.stringify({access_token:who,refresh_token:'R',expires_at:Date.now()/1000+86400,user:{id:U[who].id,email:U[who].email}}));}},[who,USERS]);
+        if(who)localStorage.setItem('myturn-auth',JSON.stringify({access_token:who,refresh_token:'R',expires_at:Date.now()/1000+86400,user:{id:U[who].id,email:U[who].email}}));}},[who,USERS,o.lang]);
     await p.goto(URL0+(o.q||''));await p.waitForTimeout(700);return p;}
   const settings=async p=>{await p.click('#setBtn');await p.waitForTimeout(250);};
   const overflow=(p,sel)=>p.evaluate(sel=>{const r=document.querySelector(sel+' .sheet').getBoundingClientRect();
     return [...document.querySelectorAll(sel+' .sheet *')].filter(e=>{const x=e.getBoundingClientRect();return x.width&&(x.right>r.right+1||x.left<r.left-1);}).map(e=>e.id||e.className||e.tagName).slice(0,5);},sel);
 
   // --- 0. senza ?business=1 non c'è niente
-  {const p=await device('A');await settings(p);ok(await p.isHidden('#coRow'),'nascosto senza ?business=1');ok(!p.errs.length,'nessun errore '+p.errs.join('|'));await p.context().close();}
+  {const p=await device('A');await settings(p);ok(await p.isHidden('#coRow'),'Impostazioni: nessuna riga Azienda per chi non è in un\'azienda');ok(!p.errs.length,'nessun errore '+p.errs.join('|'));await p.context().close();}
 
-  // --- 0b. l'app sulla Home (niente ?business=1): 5 tocchi sulla versione lo accendono, e Account → Gestisci mostra MyTurn Business
-  {const p=await device('A',{w:430});await settings(p);await p.click('#acBtn');await p.waitForTimeout(300);
-    ok(await p.isHidden('#acBiz'),'Gestisci: niente MyTurn Business se è spento');await p.click('#acClose');await p.waitForTimeout(200);
-    await settings(p);for(let i=0;i<5;i++)await p.click('#upInfo');await p.waitForTimeout(200);
-    ok(/MyTurn Business acceso su questo dispositivo/.test(await p.textContent('#toast')),'5 tocchi sulla versione: '+await p.textContent('#toast'));
-    ok(await p.isVisible('#coRow'),'compare la riga Azienda in Impostazioni');
+  // --- 0b. dalla 2.16, in italiano, Account → Gestisci mostra "Lavora con MyTurn Business" anche senza ?business=1;
+  //         5 tocchi sulla versione lo spengono e lo riaccendono; nelle altre lingue è spento finché non lo si accende
+  for(const w of [430,320]){const p=await device('A',{w});await settings(p);ok(await p.isHidden('#coRow'),w+': in Impostazioni niente riga Azienda per chi non è in un\'azienda');
     await p.click('#acBtn');await p.waitForTimeout(400);
-    ok(await p.isVisible('#acBiz')&&await p.isVisible('#acBizNew')&&await p.isVisible('#acBizCode'),'Gestisci: MyTurn Business con Crea la tua azienda ed Entra con un codice');
-    ok(!(await overflow(p,'#ac')).length,'Gestisci dentro lo schermo '+(await overflow(p,'#ac')).join(','));
-    await p.screenshot({path:path.join(OUT,'biz_account.png')});
+    ok(await p.isVisible('#acBiz')&&/Lavora con MyTurn Business/.test(await p.textContent('#acBizTitle'))&&await p.isVisible('#acBizNew')&&await p.isVisible('#acBizCode'),w+': Gestisci mostra Lavora con MyTurn Business, Crea la tua azienda ed Entra con un codice');
+    ok(!(await overflow(p,'#ac')).length,w+': Gestisci dentro lo schermo '+(await overflow(p,'#ac')).join(','));
+    ok(await p.evaluate(()=>!document.getElementById('acBizData').hidden),w+': "Cosa viene salvato sul server" dice anche dei dati dell\'azienda');
+    await p.screenshot({path:path.join(OUT,'biz_account_'+w+'.png')});
+    if(w===320){await p.context().close();continue;}
     await p.click('#acBizNew');await p.waitForTimeout(500);
     ok(await p.evaluate(()=>document.getElementById('co').open&&!document.getElementById('ac').open)&&await p.isVisible('#coTeamName'),'Crea la tua azienda apre La mia azienda con i campi pronti');
     await p.click('#coClose');await p.waitForTimeout(200);await settings(p);for(let i=0;i<5;i++)await p.click('#upInfo');await p.waitForTimeout(200);
-    ok(/spento/.test(await p.textContent('#toast'))&&await p.isHidden('#coRow')&&(await p.evaluate(()=>localStorage.getItem('myturn-biz')))==='0','altri 5 tocchi lo spengono');
+    ok(/MyTurn Business spento su questo dispositivo/.test(await p.textContent('#toast'))&&(await p.evaluate(()=>localStorage.getItem('myturn-biz')))==='0','5 tocchi sulla versione lo spengono');
+    await p.click('#acBtn');await p.waitForTimeout(300);ok(await p.isHidden('#acBiz'),'spento: niente sezione in Gestisci');await p.click('#acClose');await p.waitForTimeout(200);
+    await p.reload();await p.waitForTimeout(800);await settings(p);await p.click('#acBtn');await p.waitForTimeout(300);ok(await p.isHidden('#acBiz'),'resta spento riaprendo l\'app');
+    await p.click('#acClose');await p.waitForTimeout(200);await settings(p);for(let i=0;i<5;i++)await p.click('#upInfo');await p.waitForTimeout(200);
+    ok(/MyTurn Business acceso su questo dispositivo/.test(await p.textContent('#toast')),'altri 5 tocchi lo riaccendono');
+    ok(!p.errs.length,'nessun errore '+p.errs.join('|'));await p.context().close();}
+  {const p=await device('A',{lang:'en'});await settings(p);await p.click('#acBtn');await p.waitForTimeout(400);
+    ok(await p.isHidden('#acBiz'),'in inglese MyTurn Business non si vede ancora');await p.click('#acClose');await p.waitForTimeout(200);
+    await settings(p);for(let i=0;i<5;i++)await p.click('#upInfo');await p.waitForTimeout(200);await p.click('#acBtn');await p.waitForTimeout(400);
+    ok(await p.isVisible('#acBiz'),'in inglese si accende con i 5 tocchi');
     ok(!p.errs.length,'nessun errore '+p.errs.join('|'));await p.context().close();}
 
   // --- 1. il titolare crea l'azienda e aggiunge Luca
   const A=await device('A',{q:'?business=1'});await settings(A);
-  ok(await A.isVisible('#coRow')&&/nessuna/.test(await A.textContent('#coLine')),'riga Azienda in Impostazioni: '+await A.textContent('#coLine'));
   ok(!/business=1/.test(await A.evaluate(()=>location.href)),'il parametro sparisce dall\'indirizzo');
-  await A.click('#coBtn');await A.waitForTimeout(300);
+  await A.click('#acBtn');await A.waitForTimeout(300);await A.click('#acBizCode');await A.waitForTimeout(400);
   ok(await A.isVisible('#coCode')&&await A.isVisible('#coNewBtn'),'La mia azienda: codice e Crea la tua azienda');
   await A.click('#coNewBtn');await A.waitForTimeout(150);
   ok(await A.inputValue('#coCountry')==='IT','paese dell\'app già scelto');

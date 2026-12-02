@@ -62,6 +62,12 @@ L'app ha due schermate, **Calendario** e **Anno**. In **Impostazioni** ci sono l
 - **Sincronizzazione**: fa parte dell'account e parte da sola all'accesso, non c'è niente da attivare o spegnere (per smettere si esce dall'account). Se un dispositivo ha già l'accesso ma non ha mai ricevuto la password (accessi di prima della 2.10, o password cambiata altrove), all'apertura la chiede da solo, al massimo una volta al giorno. Turni, note, etichette, busta paga e impostazioni restano uguali su tutti i dispositivi; se lo stesso giorno cambia su due dispositivi vale la modifica più recente; tema e promemoria restano di ogni dispositivo.
 - Senza account l'app funziona come sempre.
 
+**MyTurn Business** (in anteprima dalla 2.16, per ora solo in italiano)
+- Per chi organizza i turni di una squadra: in Impostazioni → Account → Gestisci, **Crea la tua azienda**. Si aggiungono le persone (nome, ruolo, reparto, ore di contratto, ferie e permessi) e a ognuna si manda un invito con un codice o un link. Ruoli: titolare, responsabile (gestisce i dipendenti) e dipendente.
+- **Turni della squadra**: la tabella delle persone con la settimana (sul telefono un giorno alla volta) o, al computer, il mese intero con le sigle. I **turni pronti dell'azienda**, scritti dal titolare, si mettono con un tocco; tutto resta in bozza finché non si tocca **Pubblica**. Avvisi su riposo troppo breve, ore oltre la legge o il contratto e persone minime al giorno; "Copia la settimana prima" e "Ripeti i primi 7 giorni su tutto il mese".
+- Con Pubblica i turni arrivano nel calendario di chi ha l'app, con una notifica. Hanno un piccolo segno dell'azienda e gli orari non si cambiano a mano: si aggiungono note, ore in più ed etichette. Un turno cambiato resta evidenziato e la scheda del giorno dice com'era prima.
+- Chi riceve un invito entra con il link o con **Entra con un codice** e, prima di confermare, vede cosa vedrà l'azienda (nome, email e turni assegnati; non note, stima paga o secondo lavoro).
+
 **App per iPhone e Android** (pronta, non ancora negli store; vedi "App per gli store" in `CLAUDE.md`)
 - È la stessa app dentro Capacitor, con in più i **widget** sulla schermata Home e sulla schermata di blocco, l'app per **Apple Watch** con le complicazioni, l'app per gli orologi **Wear OS** (Android) con il riquadro e la complicazione per il quadrante, e i promemoria come notifiche del telefono, senza account. La Guida spiega sveglie, widget, orologi, Dynamic Island e Siri.
 - **Sveglie** (Strumenti → Sveglie): una sveglia vera prima di ogni turno, che suona anche con il telefono in silenzioso e si può fermare o posticipare di 10 minuti. Si sceglie per mattina, pomeriggio e notte se suona e quanto prima (da 30 minuti a 3 ore). Copre i prossimi 14 giorni e si aggiorna da sola quando cambiano i turni. Sull'iPhone serve iOS 26 (AlarmKit); su Android la sveglia compare anche a schermo intero sopra il blocco e torna dopo un riavvio.
@@ -72,6 +78,8 @@ Installabile sul telefono, funziona anche offline e cerca da sola gli aggiorname
 ## Dove sono i dati
 
 I turni restano nel browser del dispositivo che usi (`localStorage`). Il server ([Supabase](supabase/README.md), nell'Unione Europea) serve solo a chi crea un account: per i promemoria riceve l'email e i turni dei prossimi 45 giorni, con orario e nome del turno; per la sincronizzazione riceve tutti i dati, ma cifrati sul dispositivo con la password dell'utente, quindi illeggibili.
+
+Con **MyTurn Business** i dati dell'azienda (persone, ruoli, turni pubblicati e bozza) stanno sul server senza cifratura: li vede solo chi fa parte dell'azienda, ognuno secondo il suo ruolo.
 
 ## Usarla
 

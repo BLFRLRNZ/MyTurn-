@@ -927,7 +927,7 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
       <button type="button" class="btn" id="acLogout">Esci da questo dispositivo</button>
       <button type="button" class="linkbtn" id="acDelete">Elimina l'account e i dati sul server</button>
       <div id="acBiz" class="acbiz" hidden>
-        <h3 class="sect">MyTurn Business</h3>
+        <h3 class="sect" id="acBizTitle">Lavora con MyTurn Business</h3>
         <p class="help" id="acBizTxt"></p>
         <div class="corow" id="acBizActs"></div>
       </div>
@@ -936,6 +936,7 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
     <details class="ichelp"><summary>Cosa viene salvato sul server</summary>
       <p>La tua email; con i promemoria, i turni dei prossimi 45 giorni con orario e nome del turno, per sapere quando avvisarti; con la sincronizzazione, tutti i dati, ma cifrati sul dispositivo con la tua password, quindi illeggibili.</p>
       <p>La password non lascia mai il dispositivo: al server arriva solo una chiave ricavata per l'accesso, che non serve ad aprire i dati. Puoi eliminare l'account e tutti i dati sul server quando vuoi, da qui.</p>
+      <p id="acBizData" hidden>Con MyTurn Business, i dati dell'azienda (nome, persone con ruolo e ore di contratto, turni pubblicati e bozza) stanno sul server senza cifratura: li vede solo chi fa parte dell'azienda, ognuno secondo il suo ruolo.</p>
       <p class="legal"><a class="lgP" target="_blank" rel="noopener">Privacy</a> · <a class="lgT" target="_blank" rel="noopener">Condizioni d'uso</a></p>
     </details>
     <div class="actions">
@@ -1357,7 +1358,7 @@ function translateDom(){const w=document.createTreeWalker(document.body,NodeFilt
     ["placeholder","aria-label","title","alt"].forEach(a=>{if(!el.hasAttribute(a))return;if(m[a]==null)m[a]=el.getAttribute(a);el.setAttribute(a,t(m[a]));});});
   document.documentElement.lang=LANG;}
 const hosted=!!(window.claude&&window.claude.use);
-const APP_VERSION="2.15.0";
+const APP_VERSION="2.16.0";
 const LOGO={arcs:[["M206.6 103.8A160 160 0 0 1 412.5 222.7","#7C7FFF"],["M412.5 289.3A160 160 0 0 1 206.6 408.2","#FFB61D"],["M148.9 374.9A160 160 0 0 1 148.9 137.1","#FF6B3D"]],hands:["M256 256L256.0 172.0","M256 256L308.0 286.0"]};
 const LOGO_PDF="1 J 0.486 0.498 1.000 RG 48 w 206.6 103.8 m 249.7 89.8 296.7 94.8 336.0 117.4 c 375.3 140.1 403.1 178.4 412.5 222.7 c S 1.000 0.714 0.114 RG 48 w 412.5 289.3 m 403.1 333.6 375.3 371.9 336.0 394.6 c 296.7 417.2 249.7 422.2 206.6 408.2 c S 1.000 0.420 0.239 RG 48 w 148.9 374.9 m 115.2 344.6 96.0 301.3 96.0 256.0 c 96.0 210.7 115.2 167.4 148.9 137.1 c S 1 1 1 RG 30 w 256 256 m 256.0 172.0 l S 1 1 1 RG 30 w 256 256 m 308.0 286.0 l S 1 1 1 rg 278 256 m 278 268.2 268.2 278 256 278 c 243.8 278 234 268.2 234 256 c 234 243.8 243.8 234 256 234 c 268.2 234 278 243.8 278 256 c f";
 function drawLogo(g,x,y,size){g.save();g.translate(x,y);g.scale(size/512,size/512);const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,"#1c1f2a");gr.addColorStop(1,"#0a0b10");g.fillStyle=gr;g.beginPath();if(g.roundRect)g.roundRect(0,0,512,512,118);else g.rect(0,0,512,512);g.fill();g.lineCap="round";g.lineWidth=48;LOGO.arcs.forEach(a=>{g.strokeStyle=a[1];g.stroke(new Path2D(a[0]));});g.strokeStyle="#fff";g.lineWidth=30;LOGO.hands.forEach(h=>g.stroke(new Path2D(h)));g.fillStyle="#fff";g.beginPath();g.arc(256,256,22,0,7);g.fill();g.restore();}
@@ -2703,7 +2704,12 @@ try{const q=new URLSearchParams(location.search),iv=coClean(q.get("invito"));
   if(iv)localStorage.setItem(BIZ_K,"1");else if(q.has("business"))localStorage.setItem(BIZ_K,q.get("business")==="0"?"0":"1");
   if(iv.length===8)coInvite=iv;
   if(q.has("invito")||q.has("business")){q.delete("invito");q.delete("business");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);}
-  BIZ=localStorage.getItem(BIZ_K)==="1";CO=JSON.parse(localStorage.getItem(CO_K)||"[]")||[];}catch(e){CO=[];}
+  CO=JSON.parse(localStorage.getItem(CO_K)||"[]")||[];}catch(e){CO=[];}
+/* Dalla 2.16 MyTurn Business si vede da solo per chi usa l'app in italiano: le sue frasi sono ancora solo in italiano
+   e nelle altre lingue arriverà con le traduzioni (3.0). ?business=1, un invito o i 5 tocchi sulla versione lo accendono
+   anche nelle altre lingue; ?business=0 o altri 5 tocchi lo spengono ("0" resta). */
+function bizCalc(){let v=null;try{v=localStorage.getItem(BIZ_K);}catch(e){}return v==="1"||v!=="0"&&LANG==="it";}
+BIZ=bizCalc();
 const coRoleName=r=>r==="titolare"?t("Titolare"):r==="responsabile"?t("Responsabile"):t("Dipendente");
 const coManages=c=>!!c&&(c.role==="titolare"||c.role==="responsabile");
 function coSave(){try{localStorage.setItem(CO_K,JSON.stringify(CO));}catch(e){}}
@@ -2727,7 +2733,7 @@ async function coLoad(){if(!BIZ||!SB_ON()||!AU)return CO;
   coRender();return CO;}
 /* riga in Impostazioni → Account */
 function coRow(){if(!AU&&CO.length){CO=[];coSave();coStrip();}try{acBizRender();}catch(e){}
-  const on=BIZ&&SB_ON()&&!!AU;$("coRow").hidden=!on;if(!on)return;
+  const on=BIZ&&SB_ON()&&!!AU&&CO.length>0;$("coRow").hidden=!on;if(!on)return;
   $("coLine").textContent=!CO.length?t("Azienda: nessuna"):CO.length===1?t("Azienda: {x}",{x:CO[0].team+" · "+coRoleName(CO[0].role)}):tn(CO.length,"{n} azienda","{n} aziende");}
 function coRender(){coRow();if(!$("co").open)return;const need=!SB_ON()?"off":!AU?"login":"";
   $("coNeed").hidden=!need;
@@ -2747,11 +2753,12 @@ function coRender(){coRow();if(!$("co").open)return;const need=!SB_ON()?"off":!A
     '<p class="eyebrow">'+esc(t("Non vedrà"))+"</p><ul><li>"+esc(t("note, etichette e turni che segni da te"))+"</li><li>"+esc(t("stima paga, busta paga e secondo lavoro"))+"</li></ul>"+
     '<div class="corow"><button type="button" class="btn primary" id="coJoin">'+esc(t("Entra nell'azienda"))+'</button><button type="button" class="btn ghost" id="coCancel">'+esc(t("Annulla"))+"</button></div></div>";
   $("coJoin").onclick=coJoin;$("coCancel").onclick=()=>{coPrevData=null;coRender();};}
-/* Account → Gestisci: la porta di MyTurn Business (dove è acceso; per tutti con la 3.0) */
-function acBizRender(){const on=BIZ&&SB_ON()&&!!AU;$("acBiz").hidden=!on;if(!on)return;
+/* Account → Gestisci: la porta di MyTurn Business (in italiano per tutti dalla 2.16; nelle altre lingue con la 3.0) */
+function acBizRender(){const on=BIZ&&SB_ON()&&!!AU;$("acBiz").hidden=!on;$("acBizData").hidden=!BIZ;if(!on)return;
+  $("acBizTitle").textContent=CO.length?"MyTurn Business":t("Lavora con MyTurn Business");
   if(CO.length){$("acBizTxt").textContent=CO.length===1?t("Azienda: {x}",{x:CO[0].team+" · "+coRoleName(CO[0].role)}):tn(CO.length,"{n} azienda","{n} aziende");
     $("acBizActs").innerHTML='<button type="button" class="btn" id="acBizOpen">'+esc(t("La mia azienda"))+"</button>";$("acBizOpen").onclick=openCo;return;}
-  $("acBizTxt").textContent=t("Per chi organizza i turni di una squadra: crei l'azienda, inviti le persone e pubblichi i turni, che arrivano nel loro calendario. Se invece un'azienda ti ha invitato, entra con il codice.");
+  $("acBizTxt").textContent=t("Per chi organizza i turni di una squadra: crei l'azienda, inviti le persone e pubblichi i turni, che arrivano nel loro calendario. Se invece un'azienda ti ha invitato, entra con il codice. Il tuo calendario resta com'è.");
   $("acBizActs").innerHTML='<button type="button" class="btn primary" id="acBizNew">'+esc(t("Crea la tua azienda"))+'</button><button type="button" class="btn" id="acBizCode">'+esc(t("Entra con un codice"))+"</button>";
   $("acBizNew").onclick=()=>{openCo();coNewOpen();showField("coTeamName");};
   $("acBizCode").onclick=()=>{openCo();showField("coCode");};}
@@ -3089,6 +3096,11 @@ function helpData(){const MK={a:"\u0001a\u0002",b:"\u0001b\u0002",c:"\u0001c\u00
     [t("Come uso MyTurn su più dispositivi?"),[t("Accedi con la stessa email e password su ogni dispositivo, anche dalla prima schermata dopo la lingua: turni, note e impostazioni arrivano da soli e poi restano aggiornati, senza niente da attivare. Se un dispositivo ti chiede la password, scrivila una volta e basta. Il tema e i promemoria restano scelte di ogni dispositivo.",MK),{}],"setBtn"],
     [t("Ho dimenticato la password: cosa faccio?"),[t("In {p} tocca {a}: ti arriva un codice via email e scegli una nuova password. Nessuno può recuperare quella vecchia, quindi la copia dei dati sul server viene ricreata con i dati del dispositivo che stai usando: fallo da quello più aggiornato. Sugli altri dispositivi accedi con la password nuova.",MK),{p:P("Impostazioni","Account"),a:T("Password dimenticata?")}],"setBtn"],
     [t("Cosa viene salvato sul server?"),[NATIVE?t("La tua email e, con la sincronizzazione, tutti i dati, ma cifrati con la tua password, quindi illeggibili. Promemoria e sveglie li programma il telefono, senza passare dal server. Puoi eliminare l'account e tutti i dati sul server da {p}.",MK):t("La tua email; con i promemoria, i turni dei prossimi 45 giorni con orario e nome del turno, per sapere quando avvisarti; con la sincronizzazione, tutti i dati, ma cifrati con la tua password, quindi illeggibili. Puoi eliminare l'account e tutti i dati sul server da {p}.",MK),{p:P("Impostazioni","Account")}],"setBtn"]]],
+  ...(BIZ?[[t("MyTurn Business"),[
+    [t("Cos'è MyTurn Business?"),[t("È la parte di MyTurn per chi organizza i turni di una squadra: il titolare crea l'azienda, invita le persone, prepara la settimana o il mese e tocca {a}. I turni arrivano nel calendario di chi ha l'app, con il segno dell'azienda. Il tuo calendario personale resta com'è.",MK),{a:T("Pubblica")}],"setBtn"],
+    [t("Come creo la mia azienda?"),[t("In {p} tocca {a}: scrivi il nome dell'azienda e il tuo, poi aggiungi le persone e manda a ognuna il suo invito. In {b} scegli un turno pronto e tocca le caselle; al computer vedi anche il mese intero. Il titolare può scrivere in {c} i turni che usano tutti.",MK),{p:P("Impostazioni","Account","Gestisci"),a:T("Crea la tua azienda"),b:T("Turni della squadra"),c:T("Turni pronti dell'azienda")}],"setBtn"],
+    [t("Un'azienda mi ha invitato: cosa faccio?"),[t("Apri il link che ti hanno mandato, oppure in {p} tocca {a} e scrivi il codice di 8 caratteri. Prima di entrare vedi cosa vedrà l'azienda: il tuo nome, la tua email e i turni che ti assegna, non le tue note né la stima paga.",MK),{p:P("Impostazioni","Account","Gestisci"),a:T("Entra con un codice")}],"setBtn"],
+    [t("Posso cambiare un turno dell'azienda?"),[t("Gli orari li cambia solo chi prepara i turni: tu puoi aggiungere note, ore in più ed etichette. Quando l'azienda cambia un turno ti arriva un avviso e il giorno resta evidenziato. Se esci dall'azienda i giorni restano nel tuo calendario.",MK),{}],"setBtn"]]]]:[]),
   [t("Dati, app e impostazioni"),[
     [t("Dove sono salvati i miei turni?"),[NATIVE?t("Su questo telefono, dentro l'app. Senza account niente viene inviato a un server. Con la sincronizzazione una copia cifrata con la tua password va sul server.",MK):t("Su questo dispositivo, nel browser. Senza account niente viene inviato a un server. Con la sincronizzazione una copia cifrata con la tua password va sul server; con i promemoria ci vanno i turni dei prossimi 45 giorni.",MK),{}]],
     [t("Come faccio una copia o passo a un altro telefono?"),[t("Con {p} ottieni un file con turni e impostazioni. Sull'altro telefono apri l'app e usa {q}. Il pallino su {a} ti ricorda quando è il momento di farne una.",MK),{p:tl("Salva una copia dei turni"),q:tl("Carica una copia"),a:T("Strumenti")}],"bakBtn"],
@@ -3551,7 +3563,7 @@ function relabelPresets(){let ch=false;const ps=S.settings.presets||[];
     ps.forEach(p=>{if(p.n!==now&&names.has(p.n)){p.n=now;ch=true;}});});
   if(ch)mark();}
 async function setLang(l){if(!LANGS[l])l="it";await loadLang(l);if(l!=="it"&&!I18N[l])l="it";
-  LANG=l;setLoc();try{localStorage.setItem("myturn-lang",l);}catch(e){}relabelPresets();
+  LANG=l;setLoc();try{localStorage.setItem("myturn-lang",l);}catch(e){}relabelPresets();BIZ=bizCalc();
   setNames();translateDom();setStatus();render();renderUpInfo();bkRender();try{renderAccount();}catch(e){}try{wgSync(true);}catch(e){}if($("st").open)renderCountryUI();if($("ob").open)obRender();}
 window.myturnSetLang=setLang;
 /* ---------- benvenuto: lingua, paese, regione, ore del turno ---------- */

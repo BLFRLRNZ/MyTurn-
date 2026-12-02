@@ -1,12 +1,12 @@
 {
-  "version": "2.15.0",
-  "date": "2026-11-13",
+  "version": "2.16.0",
+  "date": "2026-12-02",
   "notes": {
-    "it": "Leggi il foglio dei turni (Strumenti): carichi il PDF o una foto della turnistica dell'azienda, scegli la tua riga e l'app segna i turni nel calendario. Il file viene letto solo sul telefono. Nell'app per iPhone: il turno in corso sulla Dynamic Island e sulla schermata di blocco, \"prossimo turno\" con Siri e un tasto nel Centro di Controllo.",
-    "en": "Read the shift schedule (Tools): upload the PDF or a photo of your company's rota, choose your row and the app marks your shifts in the calendar. The file is only read on your phone. In the iPhone app: your current shift in the Dynamic Island and on the Lock Screen, \"next shift\" with Siri and a Control Center button.",
-    "fr": "Lire le planning (Outils) : chargez le PDF ou une photo du planning de votre entreprise, choisissez votre ligne et l'application inscrit vos postes dans le calendrier. Le fichier est lu uniquement sur votre téléphone. Dans l'application iPhone : le poste en cours dans la Dynamic Island et sur l'écran verrouillé, « prochain poste » avec Siri et une commande dans le Centre de contrôle.",
-    "de": "Dienstplan einlesen (Werkzeuge): Lade das PDF oder ein Foto des Dienstplans deiner Firma, wähle deine Zeile und die App trägt deine Schichten in den Kalender ein. Die Datei wird nur auf dem Handy gelesen. In der iPhone-App: die laufende Schicht in der Dynamic Island und auf dem Sperrbildschirm, „nächste Schicht“ mit Siri und eine Taste im Kontrollzentrum.",
-    "es": "Leer la hoja de turnos (Herramientas): carga el PDF o una foto del cuadrante de tu empresa, elige tu fila y la app marca tus turnos en el calendario. El archivo solo se lee en tu teléfono. En la app para iPhone: el turno en curso en la Dynamic Island y en la pantalla de bloqueo, «próximo turno» con Siri y un control en el centro de control.",
-    "pt": "Ler a escala de turnos (Ferramentas): carregue o PDF ou uma fotografia da escala da sua empresa, escolha a sua linha e a app marca os turnos no calendário. O ficheiro só é lido no telemóvel. Na app para iPhone: o turno em curso na Dynamic Island e no ecrã bloqueado, «próximo turno» com a Siri e um controlo no Centro de controlo."
+    "it": "Nuovo: MyTurn Business, in anteprima. Da Impostazioni → Account → Gestisci crei la tua azienda, inviti le persone e prepari i turni della squadra per la settimana o per il mese; con Pubblica arrivano nel loro calendario, con una notifica. Se un'azienda ti ha invitato, entri con il codice. Il tuo calendario resta com'è.",
+    "en": "New: a preview of MyTurn Business, for now in Italian only: create your company, invite your team and publish their shifts, which land in their calendar. Other languages will follow.",
+    "fr": "Nouveau : un aperçu de MyTurn Business, pour l'instant en italien seulement : vous créez votre entreprise, invitez votre équipe et publiez ses horaires, qui arrivent dans son calendrier. Les autres langues suivront.",
+    "de": "Neu: eine Vorschau auf MyTurn Business, vorerst nur auf Italienisch: Du legst dein Unternehmen an, lädst dein Team ein und veröffentlichst die Schichten, die direkt in seinem Kalender landen. Weitere Sprachen folgen.",
+    "es": "Novedad: un adelanto de MyTurn Business, por ahora solo en italiano: creas tu empresa, invitas a tu equipo y publicas sus turnos, que llegan a su calendario. Pronto en más idiomas.",
+    "pt": "Novidade: uma pré-visualização do MyTurn Business, por agora apenas em italiano: cria a sua empresa, convida a sua equipa e publica os turnos, que chegam ao calendário de cada pessoa. Outras línguas seguem em breve."
   }
 }
