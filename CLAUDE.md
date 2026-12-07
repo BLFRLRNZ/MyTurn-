@@ -171,6 +171,7 @@ Le opzioni sono `from`, `to`, `skip`, `obs` (`near`, `mon`, `sun`, `sat`, `move`
 
 - **Niente Mac e niente npm in locale:** in questa sessione npm non scarica pacchetti. Tutto ciò che è nativo si fa su GitHub Actions (`app.yml`, Mac per iPhone e Linux per Android). Ogni push che tocca l'app lo avvia; si segue con `gh api repos/BLFRLRNZ/MyTurn-/actions/runs`, i log con `.../actions/jobs/<id>/logs`.
 - Il workflow crea `ios/` e `android/` se mancano e li salva con un commit del bot: dopo un'esecuzione fare `git pull --rebase`.
+- Se un'esecuzione risulta fallita dopo 15 minuti con il job iPhone "cancelled" e senza nessun passo (avviso "The job was not acquired by Runner"), GitHub non aveva un Mac libero: non è un errore del codice. Si rilancia con `gh api -X POST repos/BLFRLRNZ/MyTurn-/actions/workflows/app.yml/dispatches -f ref=main` (è successo con la 2.17.3: la seconda volta è andata).
 - **Nel codice:** `NATIVE` è vero dentro l'app; `CAP` contiene i plugin (`Capacitor.Plugins`). Sulla pagina ci sono le classi `native` e `ios`/`android`.
   - Niente service worker e niente controllo di `version.json`: gli aggiornamenti arrivano dallo store.
   - File (PDF, .ics, copia, immagine dei turni): `nativeShare()` li scrive con Filesystem e apre il menu Condividi (Share).
