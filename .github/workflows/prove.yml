@@ -31,8 +31,6 @@ jobs:
     name: Prove
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      OUT: ${{ runner.temp }}/myturn-tests
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,6 +40,7 @@ jobs:
         run: |
           npm install -g playwright@1.63.0
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/myturn-tests" >> "$GITHUB_ENV"
           playwright install --with-deps chromium
       - name: Il sito come lo costruisce GitHub Pages
         uses: actions/jekyll-build-pages@v1
