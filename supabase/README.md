@@ -1,5 +1,14 @@
 # Server (Supabase)
 
+> **Da applicare (preparato il 7 dicembre 2026, non ancora sul server).** La migrazione
+> `migrations/20261207190000_promemoria_una_volta_sola.sql` e le nuove versioni di `send-reminders` (`index.ts` + `core.ts`)
+> e `push-test` sono pronte e provate in locale (`tests/sql/promemoria.sql`, `tests/reminders-send.js`), ma sul server ci sono
+> ancora le versioni di prima: lo strumento di Supabase ha chiesto una conferma al proprietario e non è arrivata risposta.
+> **Ordine:** prima la migrazione (a pezzi piccoli: colonna, indirizzi e `save_push`, `set_shifts`, `claim_reminders` e
+> `finish_reminders` con i permessi), poi `send-reminders` (due file, controllo del token spento), poi `push-test`.
+> La funzione nuova ha bisogno di `claim_reminders`: pubblicata prima della migrazione risponderebbe con un errore a ogni minuto.
+> Dopo: guardare che le chiamate del cron rispondano 200 (`net._http_response`) e togliere questo avviso.
+
 Serve solo a chi sceglie di creare un account. Senza account l'app funziona come prima e tutti i dati restano sul telefono.
 
 ## Cosa c'è sul server
@@ -8,7 +17,7 @@ Serve solo a chi sceglie di creare un account. Senza account l'app funziona come
 |---|---|
 | `profiles` | Minuti di anticipo dei promemoria, lingua e fuso orario. |
 | `push_subs` | Iscrizioni alle notifiche, una per ogni dispositivo. |
-| `shifts` | Turni dei prossimi 45 giorni: ora d'inizio, ora del promemoria e testo della notifica, già scritto dall'app nella lingua dell'utente. Con `kind='co'` gli avvisi di MyTurn Business quando l'azienda pubblica i turni. |
+| `shifts` | Turni dei prossimi 45 giorni: ora d'inizio, ora del promemoria e testo della notifica, già scritto dall'app nella lingua dell'utente. Con `kind='co'` gli avvisi di MyTurn Business quando l'azienda pubblica i turni. `notified_at` = mandato; `claimed_at` (dalla migrazione del 7 dicembre) = preso in carico da chi lo sta mandando. |
 | `sync_meta` | Per la sincronizzazione: il sale della password e un piccolo testo cifrato per controllarla. |
 | `sync_items` | Per la sincronizzazione: i dati cifrati sul dispositivo (illeggibili per il server), un elemento per giorno o impostazione, con un identificativo anch'esso cifrato. |
 | `app_config` | Chiavi VAPID e segreto del cron. Nessun utente può leggerla: la legge solo il server. |
@@ -20,13 +29,15 @@ Serve solo a chi sceglie di creare un account. Senza account l'app funziona come
 
 Le regole di accesso (RLS) sono attive su tutte le tabelle: ognuno vede solo le proprie righe. Le scritture passano dalle funzioni `save_push`, `forget_push` e `set_shifts`.
 
+Con la migrazione del 7 dicembre: `save_push` accetta solo indirizzi dei servizi push dei browser (Apple, Google, Mozilla, Microsoft: `push_endpoint_ok`) e tiene al massimo 20 dispositivi per account; `claim_reminders` prende in carico i promemoria da mandare (uno stesso promemoria va a una sola chiamata alla volta; dopo 3 minuti senza risposta torna disponibile) e `finish_reminders` li segna come mandati o da riprovare. Queste due le può chiamare solo il server. `due_reminders` resta, ma non la usa più nessuno.
+
 Per MyTurn Business (migrazioni `20261125180000_aziende.sql`, `20261125210000_turni_squadra.sql` e `20261201120000_turni_pronti.sql`, che mette i turni pronti dell'azienda in `teams.settings.presets`) i dati dell'azienda **non sono cifrati**: l'azienda la vede chi ne fa parte, le persone le vede tutte chi gestisce (titolare e responsabile) e ognuno la propria riga, gli inviti solo chi gestisce. I turni pubblicati li vede ognuno per sé e chi gestisce tutti; la bozza solo chi gestisce. Le scritture passano dalle funzioni `team_*`, che controllano il ruolo di chi chiama. `team_publish` lascia anche un avviso nella tabella `shifts` per chi ha le notifiche attive: lo manda `send-reminders` come un promemoria, con il testo di `team_notice` nella lingua di `profiles.lang` (la scrive l'app di chi fa parte di un'azienda).
 
 ## Funzioni
 
 | Funzione | Cosa fa | Controllo del token di accesso |
 |---|---|---|
-| `send-reminders` | La chiama `pg_cron` ogni minuto. Manda le notifiche dei turni in arrivo e cancella le iscrizioni non più valide. | spento: è protetta dal segreto del cron |
+| `send-reminders` | La chiama `pg_cron` ogni minuto. Manda le notifiche dei turni in arrivo e cancella le iscrizioni non più valide. Versione nuova (`index.ts` + `core.ts`): prende in carico i promemoria, li manda in parallelo (25 alla volta, 7 secondi al massimo l'uno, 10 secondi in tutto per cominciare) e riprova al giro dopo quelli non arrivati per un problema passeggero. | spento: è protetta dal segreto del cron |
 | `push-test` | Manda la notifica di prova dalla scheda Promemoria. | spento: controlla da sola il token dell'utente |
 | `delete-account` | Elimina l'account e tutti i suoi dati. | spento: controlla da sola il token dell'utente |
 

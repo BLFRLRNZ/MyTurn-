@@ -1,6 +1,8 @@
 // Manda i promemoria dei turni. La chiama il cron del database ogni minuto.
+// La logica è in core.ts (provata da tests/reminders-send.js); qui ci sono solo il database e l'invio vero.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { run, type Key, type Rem, type Sub } from "./core.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
@@ -9,34 +11,30 @@ async function config() {
   if (error) throw error;
   return Object.fromEntries((data ?? []).map((r) => [r.k, r.v])) as Record<string, string>;
 }
+// le chiamate al database lanciano un errore invece di restituirlo, così core.ts può decidere cosa fare
+const must = async <T>(q: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> => {
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  return data;
+};
 
 Deno.serve(async (req) => {
   const C = await config();
   if (!C.cron_secret || req.headers.get("x-cron-secret") !== C.cron_secret) return new Response("no", { status: 401 });
   webpush.setVapidDetails(C.vapid_subject, C.vapid_public, C.vapid_private);
-
-  const { data: due, error } = await sb.rpc("due_reminders");
-  if (error) return new Response(error.message, { status: 500 });
-  let sent = 0, gone = 0;
-  const subsOf = new Map<string, { id: number; endpoint: string; p256dh: string; auth: string }[]>();
-  for (const r of due ?? []) {
-    if (!subsOf.has(r.user_id)) {
-      const { data } = await sb.from("push_subs").select("id,endpoint,p256dh,auth").eq("user_id", r.user_id);
-      subsOf.set(r.user_id, data ?? []);
-    }
-    const payload = JSON.stringify({ title: r.title, body: r.body, tag: `${r.kind}-${r.start_at}`, url: "./" });
-    for (const s of subsOf.get(r.user_id)!) {
-      try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 3600, urgency: "high" });
-        sent++;
-        await sb.from("push_subs").update({ last_ok: new Date().toISOString() }).eq("id", s.id);
-      } catch (e) {
-        const code = (e as { statusCode?: number }).statusCode;
-        if (code === 404 || code === 410) { await sb.from("push_subs").delete().eq("id", s.id); gone++; }
-      }
-    }
-    await sb.from("shifts").update({ notified_at: new Date().toISOString() })
-      .eq("user_id", r.user_id).eq("start_at", r.start_at).eq("kind", r.kind);
+  try {
+    const out = await run({
+      claim: async (limit) => ((await must(sb.rpc("claim_reminders", { p_limit: limit }))) ?? []) as Rem[],
+      subs: async (users) => ((await must(sb.from("push_subs").select("id,user_id,endpoint,p256dh,auth").in("user_id", users))) ?? []) as Sub[],
+      send: (s, payload, timeoutMs) =>
+        webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 3600, urgency: "high", timeout: timeoutMs }),
+      finish: (done: Key[], retry: Key[]) => must(sb.rpc("finish_reminders", { p_done: done, p_retry: retry })),
+      ok: (ids) => must(sb.from("push_subs").update({ last_ok: new Date().toISOString() }).in("id", ids)),
+      drop: (ids) => must(sb.from("push_subs").delete().in("id", ids)),
+      now: () => Date.now(),
+    });
+    return Response.json(out);
+  } catch (e) {
+    return new Response((e as Error).message ?? "errore", { status: 500 });
   }
-  return Response.json({ due: due?.length ?? 0, sent, gone });
 });
