@@ -4,10 +4,11 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-/* avvio: se countries.js non è arrivato ci si ferma qui con l'avviso #boot (aprire senza i paesi rimetterebbe "Italia" nelle impostazioni);
-   altrimenti l'avviso non serve più */
+/* avvio: se countries.js non è arrivato ci si ferma qui con l'avviso #boot (aprire senza i paesi rimetterebbe "Italia" nelle impostazioni).
+   La pagina resta nascosta finché c'è #boot (regola CSS con :has): lo si toglie dopo il primo disegno, in fondo a questo file,
+   così la pagina compare tutta insieme e nella lingua giusta, invece di mostrare prima le caselle vuote e poi spostarle. */
 if(!window.MYTURN_COUNTRIES){document.documentElement.classList.add("bootfail");return;}
-{const b=$("boot");if(b)b.remove();try{sessionStorage.removeItem("myturn-boot");}catch(e){}}
+try{sessionStorage.removeItem("myturn-boot");}catch(e){}
 /* informativa privacy e condizioni d'uso (pagine del sito, in italiano e in inglese) */
 const SITE="https://blfrlrnz.github.io/MyTurn-/";
 /* le pagine sono pronte in _bozze/ (non pubblicate): manca l'email di contatto. Quando c'è, spostarle nella cartella
@@ -99,14 +100,14 @@ const nightTxt=()=>pad(RULES.nightFrom)+"–"+pad(RULES.nightTo);
 /* testi fissi della pagina: tradotti partendo dall'italiano originale */
 const TX=new WeakMap();
 function translateDom(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-  while((n=w.nextNode())){const p=n.parentNode;if(!p||p.closest("script,style"))continue;
+  while((n=w.nextNode())){const p=n.parentNode;if(!p||p.closest("script,style,#boot"))continue;
     let o=TX.get(n);if(o==null){if(!n.nodeValue.trim())continue;o=n.nodeValue;TX.set(n,o);}
     const k=o.trim().replace(/\s+/g," ");n.nodeValue=o.match(/^\s*/)[0]+t(k)+o.match(/\s*$/)[0];}
   document.querySelectorAll("[placeholder],[aria-label],[title],[alt]").forEach(el=>{let m=TX.get(el);if(!m){m={};TX.set(el,m);}
     ["placeholder","aria-label","title","alt"].forEach(a=>{if(!el.hasAttribute(a))return;if(m[a]==null)m[a]=el.getAttribute(a);el.setAttribute(a,t(m[a]));});});
   document.documentElement.lang=LANG;}
 const hosted=!!(window.claude&&window.claude.use);
-const APP_VERSION="2.17.0";
+const APP_VERSION="2.17.1";
 const LOGO={arcs:[["M206.6 103.8A160 160 0 0 1 412.5 222.7","#7C7FFF"],["M412.5 289.3A160 160 0 0 1 206.6 408.2","#FFB61D"],["M148.9 374.9A160 160 0 0 1 148.9 137.1","#FF6B3D"]],hands:["M256 256L256.0 172.0","M256 256L308.0 286.0"]};
 const LOGO_PDF="1 J 0.486 0.498 1.000 RG 48 w 206.6 103.8 m 249.7 89.8 296.7 94.8 336.0 117.4 c 375.3 140.1 403.1 178.4 412.5 222.7 c S 1.000 0.714 0.114 RG 48 w 412.5 289.3 m 403.1 333.6 375.3 371.9 336.0 394.6 c 296.7 417.2 249.7 422.2 206.6 408.2 c S 1.000 0.420 0.239 RG 48 w 148.9 374.9 m 115.2 344.6 96.0 301.3 96.0 256.0 c 96.0 210.7 115.2 167.4 148.9 137.1 c S 1 1 1 RG 30 w 256 256 m 256.0 172.0 l S 1 1 1 RG 30 w 256 256 m 308.0 286.0 l S 1 1 1 rg 278 256 m 278 268.2 268.2 278 256 278 c 243.8 278 234 268.2 234 256 c 234 243.8 243.8 234 256 234 c 268.2 234 278 243.8 278 256 c f";
 function drawLogo(g,x,y,size){g.save();g.translate(x,y);g.scale(size/512,size/512);const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,"#1c1f2a");gr.addColorStop(1,"#0a0b10");g.fillStyle=gr;g.beginPath();if(g.roundRect)g.roundRect(0,0,512,512,118);else g.rect(0,0,512,512);g.fill();g.lineCap="round";g.lineWidth=48;LOGO.arcs.forEach(a=>{g.strokeStyle=a[1];g.stroke(new Path2D(a[0]));});g.strokeStyle="#fff";g.lineWidth=30;LOGO.hands.forEach(h=>g.stroke(new Path2D(h)));g.fillStyle="#fff";g.beginPath();g.arc(256,256,22,0,7);g.fill();g.restore();}
@@ -1778,11 +1779,35 @@ $("rcGo").onclick=()=>{if(!rcData)return;const nd=rcData.nd,keys=new Set(Object.
   if(rcData.bp)S.bp=rcData.bp;
   $("rc").close();rcData=null;apply(ch,tn(Object.keys(nd).length,"Copia caricata: {n} giornata.","Copia caricata: {n} giornate."));};
 
-/* ---------- aggiornamenti ---------- */
+/* ---------- aggiornamenti ----------
+   Sul web l'app si apre dalla copia che il service worker (sw.js) tiene sul dispositivo. Una versione nuova viene
+   scaricata per intero in una copia a parte e resta in attesa (reg.waiting); prende il posto di quella in uso:
+   - da sola, quando non disturba: app appena aperta (o appena ripresa) e non ancora toccata, oppure messa da parte,
+     e niente di aperto;
+   - con "Aggiorna" nella barra (che, se serve, prima finisce di scaricarla).
+   In tutti e due i casi il service worker nuovo prende il controllo ("controllerchange") e la pagina si ricarica.
+   version.json serve solo a sapere che c'è una versione nuova e a leggerne le novità. */
 const UP_EVERY=30*60000;
 let upLast=0,upLatest=null,upBusy=false;
 try{upLast=+localStorage.getItem("myturn-upcheck")||0;}catch(e){}
 const canCheck=()=>!NATIVE&&/^https?:$/.test(location.protocol);
+/* il service worker si usa solo su https (nelle prove lo accende window.__MYTURN_SW) */
+const SWOK=!NATIVE&&"serviceWorker" in navigator&&(location.protocol==="https:"||!!window.__MYTURN_SW);
+let swReg=null,swHad=SWOK&&!!navigator.serviceWorker.controller,swAsked=false,swTouched=false,swLeft=false,swSeen=Date.now();
+const swNew=()=>swReg&&swReg.waiting&&navigator.serviceWorker.controller?swReg.waiting:null;
+/* niente di aperto e niente che si sta scrivendo: ricaricare la pagina adesso non fa perdere nulla */
+const swFree=()=>!document.querySelector("dialog[open]")&&!TR&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+function swApply(){const w=swNew();if(!w)return false;swAsked=true;try{w.postMessage({type:"skip"});}catch(e){return false;}return true;}
+function swAuto(){if(!swNew())return;
+  const away=document.visibilityState==="hidden",fresh=!swTouched&&Date.now()-swSeen<2500;/* appena aperta o appena ripresa, e non toccata */
+  if(swFree()&&(away||fresh))swApply();
+  else if(!upLatest)checkUpdate(false);/* se no compare la barra, e il passaggio avviene quando l'app viene messa da parte */}
+function swReload(){if(swLeft)return;
+  if(!swAsked&&document.visibilityState==="visible"&&!swFree()){setTimeout(swReload,2000);return;}
+  swLeft=true;location.reload();}
+/* aspetta che la copia nuova sia stata scaricata tutta (false se non c'è niente da scaricare o se non riesce) */
+function swReady(ms){return new Promise(res=>{if(!swReg)return res(false);if(swReg.waiting)return res(true);const w=swReg.installing;if(!w)return res(false);
+  const tm=setTimeout(()=>res(false),ms);w.addEventListener("statechange",()=>{if(w.state==="installed"||w.state==="activated"){clearTimeout(tm);res(true);}else if(w.state==="redundant"){clearTimeout(tm);res(false);}});});}
 function newer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;}
 function renderUpInfo(){$("upCheck").hidden=!canCheck();
   let s=t("Versione {v}.",{v:APP_VERSION})+" ";
@@ -1797,20 +1822,26 @@ function showUpdate(){let dis="";try{dis=sessionStorage.getItem("myturn-up-later
   const notes=upLatest.notes&&typeof upLatest.notes==="object"?upLatest.notes[LANG]||upLatest.notes.en||upLatest.notes.it:LANG==="it"?upLatest.notes:"";
   $("upTitle").textContent=t("È disponibile {app} {v}",{app:APP,v:upLatest.version});
   $("upNotes").textContent=notes?String(notes).slice(0,160):t("Aggiorna per avere le ultime novità. I tuoi turni restano dove sono.");
+  $("upGo").textContent=t("Aggiorna");$("upGo").disabled=false;
   $("toast").hidden=true;$("upBar").hidden=false;}
 async function checkUpdate(manual){
   if(!canCheck()){if(manual)toast(t("Apri l'app dal suo indirizzo web per cercare aggiornamenti."));return;}
   if(upBusy)return;upBusy=true;if(manual)$("upCheck").textContent=t("Controllo…");
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();
     upLast=Date.now();try{localStorage.setItem("myturn-upcheck",String(upLast));}catch(e){}
+    if(swReg)swReg.update().catch(()=>{});/* intanto il service worker comincia a scaricare la versione nuova, se c'è */
     if(j&&j.version&&newer(j.version,APP_VERSION)){upLatest=j;if(manual){try{sessionStorage.removeItem("myturn-up-later");}catch(e){}$("st").close();}showUpdate();}
     else if(manual)toast(t("Hai già l'ultima versione ({v}).",{v:APP_VERSION}));
   }catch(e){if(manual)toast(t("Non riesco a controllare gli aggiornamenti: verifica la connessione."));}
   upBusy=false;$("upCheck").textContent=t("Cerca aggiornamenti");renderUpInfo();}
-async function doUpdate(){$("upGo").textContent=t("Aggiorno…");$("upGo").disabled=true;
-  try{if(navigator.serviceWorker){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.update().catch(()=>{})));}
-    if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith("iwork")||k.startsWith("myturn")).map(k=>caches.delete(k)));}}catch(e){}
-  location.reload();}
+async function doUpdate(){const go=$("upGo");go.textContent=t("Aggiorno…");go.disabled=true;
+  if(!SWOK||!swReg){location.reload();return;}
+  const reload=()=>setTimeout(()=>{if(!swLeft){swLeft=true;location.reload();}},4000);/* di norma ricarica "controllerchange": questo è il paracadute */
+  if(swApply())return reload();
+  let ok=false;try{await swReg.update();ok=await swReady(60000);}catch(e){}
+  if(ok&&swApply())return reload();
+  if(ok||(!swReg.installing&&!swReg.waiting&&!navigator.serviceWorker.controller)){swLeft=true;location.reload();return;}/* pagina non ancora governata dal service worker: basta ricaricare */
+  go.textContent=t("Aggiorna");go.disabled=false;toast(t("Non riesco a controllare gli aggiornamenti: verifica la connessione."));}
 $("upCheck").onclick=()=>checkUpdate(true);
 $("upGo").onclick=doUpdate;
 $("upLater").onclick=()=>{$("upBar").hidden=true;try{sessionStorage.setItem("myturn-up-later",upLatest?upLatest.version:"");}catch(e){}};
@@ -1819,6 +1850,17 @@ if(canCheck()){
   setInterval(()=>checkUpdate(false),UP_EVERY);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-upLast>UP_EVERY)checkUpdate(false);});
   window.addEventListener("online",()=>checkUpdate(false));
+}
+if(SWOK){
+  /* la prima volta (nessun service worker prima) non c'è niente da ricaricare: si richiede solo la lingua in uso, che così entra nella copia */
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!swHad){swHad=true;if(LANG!=="it")fetch("lang/"+LANG+".js?v="+APP_VERSION).catch(()=>{});return;}swReload();});
+  ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{swTouched=true;},{capture:true,passive:true}));
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){swTouched=false;swSeen=Date.now();}swAuto();});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r;
+    const watch=w=>{if(w)w.addEventListener("statechange",()=>{if(w.state==="installed")swAuto();});};
+    watch(r.installing);r.addEventListener("updatefound",()=>watch(r.installing));swAuto();
+    /* a ogni apertura: se nella copia sul dispositivo manca qualcosa, il service worker la ricompleta */
+    setTimeout(()=>{try{if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:"check"});}catch(e){}},5000);}).catch(()=>{});
 }
 
 /* ---------- lingua: cambio e avvio ---------- */
@@ -1898,12 +1940,14 @@ function obStart(){OB.existing=Object.keys(S.days).length>0||!!S.settings.labels
   OB.wd=S.settings.wd;OB.sat=OB.existing?S.settings.sat:S.settings.wd;OB.satSet=false;OB.auth="";OB.step=0;OB.q="";obRender();openDlg($("ob"));
   if(OB.lang!==LANG)setLang(OB.lang).then(obRender);}
 
-window.myturnDebug={coLoad,coOpenTeam,coPull,coFind,coNew:()=>coNew,CO:()=>CO,BIZ:()=>BIZ,remItems,wgData,syItems,syHash,syRun:()=>syRun(),S,apply,mark,startTour,tn,t,parts:PARTS,bpLines:async(...a)=>(await bpPart()).bpLines(...a),...Object.fromEntries(["bpParse","bpNum","bpSplit"].map(n=>[n,(...a)=>PARTS.payslip[n](...a)])),
+window.myturnDebug={version:APP_VERSION,sw:()=>({reg:swReg,touched:swTouched,asked:swAsked}),coLoad,coOpenTeam,coPull,coFind,coNew:()=>coNew,CO:()=>CO,BIZ:()=>BIZ,remItems,wgData,syItems,syHash,syRun:()=>syRun(),S,apply,mark,startTour,tn,t,parts:PARTS,bpLines:async(...a)=>(await bpPart()).bpLines(...a),...Object.fromEntries(["bpParse","bpNum","bpSplit"].map(n=>[n,(...a)=>PARTS.payslip[n](...a)])),
   ...Object.fromEntries(["imParse","imPlan","imOcr","imRefine","imCanvas","imPrep","imDeskew","imLines","imHeader","imCell","imPdfPages"].map(n=>[n,(...a)=>PARTS.schedule[n](...a)])),holFor:(c,y,r)=>{const o=[S.settings.country,S.settings.region,S.settings.patron];S.settings.country=c;S.settings.region=r||"";S.settings.patron=null;const h=holidays(y);[S.settings.country,S.settings.region,S.settings.patron]=o;return h;},holidays,ruleDate,easterO,RULES:()=>RULES,WS:()=>WS};
 applyTheme(getTheme());
 applyCountry();
-(async()=>{await loadLang(LANG);if(LANG!=="it"&&!I18N[LANG])LANG="it";setLoc();relabelPresets();setNames();translateDom();
-  setStatus();render();bkRender();if(!S.settings.setup)obStart();loadTell();})();
+(async()=>{try{await loadLang(LANG);if(LANG!=="it"&&!I18N[LANG])LANG="it";setLoc();relabelPresets();setNames();translateDom();
+  setStatus();render();bkRender();}finally{/* la pagina si mostra adesso (anche se qualcosa è andato storto: meglio una pagina a metà che niente) */
+    const b=$("boot");if(b)b.remove();}
+  if(!S.settings.setup)obStart();loadTell();})();
 /* Il giorno cambia mentre l'app resta aperta (sul telefono resta in memoria anche per giorni): si ridisegna tutto,
    e se si stava guardando il mese (o l'anno) di ieri e intanto è cambiato si passa a quello nuovo. */
 let dayShown=todayK();
@@ -1916,5 +1960,4 @@ const clockTick=()=>{if(!dayTick())renderNext(workList());};
 setInterval(clockTick,30000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")clockTick();});
 window.addEventListener("pageshow",clockTick);window.addEventListener("focus",clockTick);
-if(!NATIVE&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();

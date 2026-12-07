@@ -75,7 +75,7 @@ L'app ha due schermate, **Calendario** e **Anno**. In **Impostazioni** ci sono l
 - **Sveglie** (Strumenti → Sveglie): una sveglia vera prima di ogni turno, che suona anche con il telefono in silenzioso e si può fermare o posticipare di 10 minuti. Si sceglie per mattina, pomeriggio e notte se suona e quanto prima (da 30 minuti a 3 ore). Copre i prossimi 14 giorni e si aggiorna da sola quando cambiano i turni. Sull'iPhone serve iOS 26 (AlarmKit); su Android la sveglia compare anche a schermo intero sopra il blocco e torna dopo un riavvio.
 - **Solo su iPhone**: il turno in corso o che inizia entro 3 ore compare sulla **Dynamic Island** e sulla **schermata di blocco** (Live Activity) con il tempo che manca alla fine; **Siri** risponde a "prossimo turno" (anche nell'app Comandi); nel **Centro di Controllo** si può aggiungere un tasto con il prossimo turno che apre il calendario (iOS 18).
 
-Installabile sul telefono, funziona anche offline e cerca da sola gli aggiornamenti. Disponibile in 23 lingue (le traduzioni sono nella cartella `lang/`).
+Installabile sul telefono. Dopo la prima apertura **si apre dalla copia sul dispositivo**: subito, anche con poco segnale o senza rete. Gli aggiornamenti si scaricano per intero in una copia a parte e arrivano quando l'app viene riaperta o messa da parte (o con **Aggiorna** nella barra), senza interrompere quello che si sta facendo. Disponibile in 23 lingue (le traduzioni sono nella cartella `lang/`).
 
 ## Dove sono i dati
 
@@ -93,7 +93,8 @@ Con **MyTurn Business** i dati dell'azienda (persone, ruoli, turni pubblicati e 
 - `app.js`: il codice dell'app.
 - `guide.js`, `payslip.js`, `schedule.js`, `monthpdf.js`: Guida, lettura della busta paga, foglio dei turni e PDF del mese. Si scaricano solo quando servono (l'elenco è in `tools/parts.json`).
 - `team.js`: la sezione Squadra di MyTurn Business, scaricata solo da chi gestisce un'azienda.
-- `manifest.webmanifest`, `sw.js`, icone: installazione sul telefono e uso offline.
+- `manifest.webmanifest`, `sw.js`, icone: installazione sul telefono e uso senza rete. In `sw.js` c'è l'impronta di ogni file dell'app, scritta da `tools/release.js`.
+- `tools/release.js`: prepara un rilascio (numero di versione e impronte) e controlla che sia coerente.
 - `countries.js`: regole di lavoro e festività di ogni paese, con le fonti.
 - `lang/`: le traduzioni (l'italiano è nel codice).
 - `fonts/`: i caratteri dell'app (Geist) e quello incorporato nel PDF (sottoinsieme di Liberation Sans rinominato "MyTurn Sans PDF", licenza SIL Open Font License in `fonts/OFL.txt`), con latino, greco e cirillico.
@@ -104,6 +105,9 @@ Con **MyTurn Business** i dati dell'azienda (persone, ruoli, turni pubblicati e 
 
 ## Pubblicare un aggiornamento
 
-1. Cambia `APP_VERSION` in `app.js` (per esempio da `1.2.0` a `1.3.0`) e lo stesso numero in `index.html`, nella riga `app.js?v=…`.
-2. Metti lo stesso numero in `version.json`, con una riga di novità in `notes`.
-3. Fai il push su `main`: chi ha l'app aperta vedrà l'avviso entro mezz'ora.
+1. Scrivi le novità in `version.json` (`notes`: it, en, fr, de, es, pt; al massimo 160 caratteri l'una).
+2. Lancia `node tools/release.js 1.3.0` (con il numero nuovo): mette la versione in `app.js`, `index.html` e `version.json` e riscrive in `sw.js` le impronte dei file. Dopo ogni altra modifica ai file dell'app basta `node tools/release.js`.
+3. `node tools/release.js --check` deve dire "tutto a posto"; poi fai il push su `main`. Chi ha l'app aperta vede l'avviso entro mezz'ora; agli altri arriva alla prossima apertura.
+4. Qualche minuto dopo, `node tools/release.js --live https://blfrlrnz.github.io/MyTurn-/` controlla che i file online siano quelli attesi.
+
+Se un file dell'app cambia senza rilanciare `tools/release.js`, l'aggiornamento non arriva a nessuno: il service worker scarta una versione i cui file non corrispondono alle impronte.

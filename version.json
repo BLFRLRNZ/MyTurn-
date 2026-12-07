@@ -1,12 +1,12 @@
 {
-  "version": "2.17.0",
+  "version": "2.17.1",
   "date": "2026-12-07",
   "notes": {
-    "it": "Ore scritte come ore:minuti (7:30, non 7,5), una freccia per vedere tutti i turni rapidi, pulsanti più grandi e turni giusti nelle notti del cambio dell'ora.",
-    "en": "Hours shown as hours:minutes (7:30, not 7.5), an arrow to see all quick shifts, bigger buttons, and correct shifts on clock-change nights.",
-    "fr": "Heures en heures:minutes (7:30, pas 7,5), une flèche pour voir tous les postes rapides, des boutons plus grands, des postes justes au changement d'heure.",
-    "de": "Stunden als Stunden:Minuten (7:30 statt 7,5), ein Pfeil für alle Schnellschichten, größere Schaltflächen, richtige Schichten bei der Zeitumstellung.",
-    "es": "Horas como horas:minutos (7:30, no 7,5), una flecha para ver todos los turnos rápidos, botones más grandes y turnos correctos en el cambio de hora.",
-    "pt": "Horas como horas:minutos (7:30, não 7,5), uma seta para ver todos os turnos rápidos, botões maiores e turnos certos nas noites da mudança de hora."
+    "it": "L'app si apre subito anche con poco segnale o senza rete. Gli aggiornamenti si scaricano per intero prima di arrivare, senza interrompere quello che fai.",
+    "en": "The app opens instantly even with a weak signal or no network. Updates download completely before they arrive, without interrupting what you're doing.",
+    "fr": "L'app s'ouvre tout de suite, même avec peu de réseau ou hors ligne. Les mises à jour se téléchargent en entier avant d'arriver, sans vous interrompre.",
+    "de": "Die App öffnet sich sofort, auch bei schwachem Empfang oder ohne Netz. Updates werden erst vollständig geladen und unterbrechen dich nicht.",
+    "es": "La app se abre al instante, incluso con poca cobertura o sin red. Las actualizaciones se descargan enteras antes de llegar, sin interrumpirte.",
+    "pt": "A app abre de imediato, mesmo com pouco sinal ou sem rede. As atualizações são descarregadas por inteiro antes de chegarem, sem o interromper."
   }
 }

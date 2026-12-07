@@ -589,6 +589,12 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 .update button{border:0;border-radius:11px;padding:8px 13px;min-height:38px;font-weight:600}
 .update .go{background:var(--on-ink);color:var(--ink)}
 .update .later{background:transparent;color:inherit;opacity:.8}
+/* la pagina resta nascosta finché c'è #boot, cioè finché app.js non l'ha disegnata la prima volta: compare tutta insieme, senza salti
+   (dove :has() non c'è, la pagina si vede subito come prima) */
+body:has(>#boot) .app{visibility:hidden}
+/* se ci mette più di mezzo secondo (prima apertura con rete lenta) nel frattempo si vede il logo (scritto qui dentro: non deve aspettare la rete) */
+body:has(>#boot)::before{content:"";position:fixed;left:50%;top:42%;width:76px;height:76px;margin:-38px 0 0 -38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2312141b'/%3E%3Cg fill='none' stroke-width='48' stroke-linecap='round'%3E%3Cpath d='M206.6 103.8A160 160 0 0 1 412.5 222.7' stroke='%237C7FFF'/%3E%3Cpath d='M412.5 289.3A160 160 0 0 1 206.6 408.2' stroke='%23FFB61D'/%3E%3Cpath d='M148.9 374.9A160 160 0 0 1 148.9 137.1' stroke='%23FF6B3D'/%3E%3Cpath d='M256 256V172M256 256l52 30' stroke='%23fff' stroke-width='30'/%3E%3C/g%3E%3Ccircle cx='256' cy='256' r='22' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat;opacity:0;animation:splash .25s ease .5s forwards}
+@keyframes splash{to{opacity:1}}
 /* avviso se il codice dell'app non arriva (rete debole alla prima apertura o durante un aggiornamento). Niente JavaScript: compare da solo dopo 9 secondi, o subito con .bootfail; app.js lo toglie appena parte */
 .boot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));width:min(520px,calc(100% - 32px));background:var(--ink);color:var(--on-ink);border-radius:18px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;z-index:95;box-shadow:0 16px 40px -12px rgba(0,0,0,.45);font-size:14px;line-height:1.35;visibility:hidden;animation:bootIn 0s linear 9s forwards}
 .boot p{margin:0;flex:1 1 220px;min-width:0}
@@ -1299,7 +1305,7 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" hidden>Annulla</button></div>
 
 <div class="boot" id="boot" role="alert"><p>MyTurn non si è caricata del tutto: la connessione è debole o assente.<span lang="en">MyTurn did not load completely: the connection is weak or missing.</span></p><a href="index.html">Riprova · Try again</a></div>
-<script src="countries.js"></script>
-<script src="app.js?v=2.17.0"></script>
+<script src="countries.js?v=2.17.1"></script>
+<script src="app.js?v=2.17.1"></script>
 </body>
 </html>

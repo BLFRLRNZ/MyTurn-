@@ -1,24 +1,143 @@
-// Rete prima (senza cache HTTP, così gli aggiornamenti arrivano subito), copia salvata se sei offline.
-const CACHE = "myturn-v43";
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "app.js", "guide.js", "payslip.js", "schedule.js", "monthpdf.js", "countries.js", "manifest.webmanifest", "icon.svg", "fonts/pdf-Regular.ttf", "fonts/pdf-Bold.ttf", "fonts/geist.woff2", "fonts/geist-mono.woff2"])));
-  self.skipWaiting();
+// MyTurn – service worker.
+//
+// L'app si apre dalla copia tenuta sul dispositivo: subito, anche con poco segnale o senza rete.
+// Una versione nuova viene scaricata per intero in una copia a parte ("install") e ogni file viene confrontato con la
+// sua impronta (FILES, qui sotto): se anche uno solo non arriva o è diverso, resta in uso la copia di prima.
+// La copia nuova prende il posto di quella vecchia solo quando la pagina lo chiede (messaggio "skip": vedi
+// "aggiornamenti" in app.js) o quando l'app viene chiusa del tutto. Così pagina, codice e traduzioni sono sempre
+// della stessa versione.
+//
+// Il blocco qui sotto lo scrive tools/release.js: dopo aver cambiato un file dell'app va rilanciato, altrimenti
+// l'aggiornamento non arriva a nessuno (lo controlla anche `node tools/release.js --check`).
+
+/* --- scritto da tools/release.js (node tools/release.js): non modificare a mano --- */
+const VERSION = "2.17.1";
+const TAG = "2f2932c8"; // cambia se cambia uno qualunque dei file qui sotto
+const LIB = "bc8d26f7"; // cambia se cambia qualcosa in vendor/
+const CORE = ["index.html","app.js","countries.js","guide.js","payslip.js","schedule.js","monthpdf.js","team.js","manifest.webmanifest","icon.svg","icon-192.png","fonts/geist.woff2","fonts/geist-mono.woff2","fonts/pdf-Regular.ttf","fonts/pdf-Bold.ttf"];
+const FILES = {
+  "index.html": "e58a76af75f3a84f",
+  "app.js": "d7900ea3bbff6aa2",
+  "countries.js": "464bc9c1174ed625",
+  "guide.js": "17ac6e3ef5c1c012",
+  "payslip.js": "7540d4e5f7faf7e8",
+  "schedule.js": "89c2a28c84cb5af3",
+  "monthpdf.js": "43d5ba54c81ee494",
+  "team.js": "e1fc987eb5fed90d",
+  "manifest.webmanifest": "6f2982cdcddab57c",
+  "icon.svg": "709add01b1f9c9ce",
+  "icon-192.png": "e1aa9127768be423",
+  "fonts/geist.woff2": "2ffebe993e969069",
+  "fonts/geist-mono.woff2": "afaacc4c5fbba89d",
+  "fonts/pdf-Regular.ttf": "fb34676990e86c2e",
+  "fonts/pdf-Bold.ttf": "977df7d5884ad412",
+  "lang/bg.js": "52f7374b510332e0",
+  "lang/cs.js": "f3c925dbfc49258f",
+  "lang/da.js": "64cc2f0936d8c722",
+  "lang/de.js": "e67e8eda6dd198ff",
+  "lang/el.js": "0421446694f9cee0",
+  "lang/en.js": "c4b8b36ecbd15307",
+  "lang/es.js": "7b912c5cb10b777e",
+  "lang/et.js": "0a15023ae67f2f59",
+  "lang/fi.js": "02749b01f2957435",
+  "lang/fr.js": "7d815b9edc04db5f",
+  "lang/hr.js": "385aaa479b71708c",
+  "lang/hu.js": "5d11187b07a2e136",
+  "lang/lt.js": "4bf2cd45da105b10",
+  "lang/lv.js": "0edad4416754bd77",
+  "lang/nl.js": "d9bcf186a84e63a5",
+  "lang/pl.js": "54b4fc09f5dbf38c",
+  "lang/pt-BR.js": "028e8688a908ab35",
+  "lang/pt.js": "7568ba5a6c0c559c",
+  "lang/ro.js": "6f45d3f31a3c7bb4",
+  "lang/sk.js": "117a64b4cef4d3e5",
+  "lang/sl.js": "3e0270df55cd3c24",
+  "lang/sv.js": "becffb618ba4dc97"
+};
+/* --- fine --- */
+
+const SCOPE = self.registration.scope;                 // https://…/MyTurn-/   (la versione di prova: …/MyTurn-/beta/)
+const ROOT = new URL(SCOPE).pathname;
+const BETA = /\/beta\/$/.test(ROOT);
+// Sullo stesso indirizzo (blfrlrnz.github.io) vivono altri siti: si toccano solo le copie con il proprio prefisso.
+const PREFIX = BETA ? "myturnbeta-" : "myturn-";
+const CACHE = PREFIX + VERSION + "-" + TAG;            // pagina, codice, lingue, caratteri di questa versione
+const LIBC = PREFIX + "lib-" + LIB;                    // vendor/ (pdf.js, Tesseract): si riempie al primo uso e resta tra una versione e l'altra
+const mine = k => k.startsWith(PREFIX) || (!BETA && k.startsWith("iwork"));
+const ANY = { ignoreSearch: true, ignoreVary: true };
+
+const sha = async buf => [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
+// il file è quello atteso? (stessa impronta di FILES)
+const good = async (r, p) => !!r && r.ok && !r.redirected && (await sha(await r.clone().arrayBuffer())) === FILES[p];
+// "lang/de.js" da un indirizzo completo; null se non è un file di questo sito
+const rel = url => { const u = new URL(url); return u.origin === location.origin && u.pathname.startsWith(ROOT) ? (u.pathname.slice(ROOT.length) || "index.html") : null; };
+
+// Mette nella copia un file: se è già lì ed è giusto non fa niente; se la copia di prima ha lo stesso identico file
+// lo prende da lì (niente rete); altrimenti, con net, lo scarica e lo controlla.
+async function take(cache, olds, p, net) {
+  const key = SCOPE + p;
+  if (await good(await cache.match(key, ANY), p)) return;
+  for (const k of olds) {
+    const hit = await (await caches.open(k)).match(key, ANY);
+    if (await good(hit, p)) return cache.put(key, hit);
+  }
+  if (!net) throw new Error("MyTurn: manca " + p);
+  const r = await fetch(key, { cache: "no-cache", credentials: "same-origin" });
+  if (!(await good(r, p))) throw new Error("MyTurn: file mancante o diverso da quello atteso: " + p);
+  await cache.put(key, r);
+}
+// Riempie la copia: i file di base e, in più, i file facoltativi (le lingue) che la copia di prima aveva,
+// così chi usa l'app in un'altra lingua la ritrova in quella lingua anche senza rete.
+// Con net=false usa solo quello che c'è già sul dispositivo (non deve mai aspettare la rete).
+async function fill(net) {
+  const cache = await caches.open(CACHE);
+  const olds = (await caches.keys()).filter(k => mine(k) && k !== CACHE && k !== LIBC);
+  const want = new Set(CORE);
+  for (const k of olds) for (const r of await (await caches.open(k)).keys()) { const p = rel(r.url); if (p && FILES[p]) want.add(p); }
+  const res = await Promise.allSettled([...want].map(p => take(cache, olds, p, net)));
+  const bad = res.find(r => r.status === "rejected");
+  if (bad) throw bad.reason;
+}
+// La copia ha tutti i file di base? (controllo veloce, sui nomi)
+async function complete() {
+  const have = new Set((await (await caches.open(CACHE)).keys()).map(r => rel(r.url)));
+  return CORE.every(p => have.has(p));
+}
+
+self.addEventListener("install", e => e.waitUntil(fill(true)));
+// niente skipWaiting all'installazione: la copia nuova aspetta che la pagina dica "skip" o che l'app venga chiusa.
+// "check": la pagina, a ogni apertura, chiede di ricompletare la copia se manca qualcosa (per esempio se è stata svuotata).
+self.addEventListener("message", e => {
+  const type = e.data && e.data.type;
+  if (type === "skip") self.skipWaiting();
+  else if (type === "check") e.waitUntil(complete().then(ok => ok || fill(true)).catch(() => {}));
 });
-self.addEventListener("activate", e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
-));
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  await fill(false).catch(() => {});   // prima di togliere le copie vecchie, prende da lì quello che dovesse mancare
+  for (const k of await caches.keys()) if (mine(k) && k !== CACHE && k !== LIBC) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.pathname.endsWith("/version.json")) return; // sempre dalla rete
-  const net = url.origin === location.origin ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(req);
-  e.respondWith(
-    net.then(r => {
-      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
-      return r;
-    }).catch(() => caches.match(req, { ignoreSearch: true }))
-  );
+  const p = rel(req.url);
+  if (p == null || p === "version.json" || p === "sw.js") return;        // altri siti, e i due file che devono sempre venire dalla rete
+  if (!BETA && p.startsWith("beta/")) return;                             // la versione di prova ha il suo service worker
+  const lib = p.startsWith("vendor/");
+  if (!lib && !FILES[p]) return;                                          // tutto il resto passa dalla rete, come senza service worker
+  e.respondWith((async () => {
+    const cache = await caches.open(lib ? LIBC : CACHE), key = SCOPE + p;
+    const hit = await cache.match(key, ANY);
+    if (hit) return hit;
+    // non è nella copia (una lingua mai usata, un file di vendor/ al primo uso): rete, e poi si tiene
+    const r = await fetch(key, lib ? {} : { cache: "no-cache", credentials: "same-origin" });
+    if (r.ok && !r.redirected) {
+      const copy = r.clone();
+      e.waitUntil((async () => { if (lib || await good(copy, p)) await cache.put(key, copy); })().catch(() => {}));
+    }
+    return r;
+  })());
 });
 
 // Promemoria: notifiche push mandate dal server (vedi supabase/functions/send-reminders)

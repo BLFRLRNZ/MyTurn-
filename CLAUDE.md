@@ -15,10 +15,10 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 
 - **Repository:** BLFRLRNZ/MyTurn- (con il trattino finale; prima BLFRLRNZ/IWork, il vecchio indirizzo rimanda qui), pubblicato con GitHub Pages. Per le API di GitHub serve il nome esatto `BLFRLRNZ/MyTurn-`.
 - **App per iPhone e Android:** la stessa pagina (`index.html` con `app.js` e le sue parti) dentro Capacitor (vedi "App per gli store").
-- **Nomi interni:** tutto usa il prefisso `myturn`: dati in `localStorage["myturn-v1"]`, altre chiavi `myturn-*`, cache `myturn-vN`, `MYTURN_I18N`, `MYTURN_COUNTRIES`, `myturnDebug`. Il nome visibile è `APP` in `index.html`.
+- **Nomi interni:** tutto usa il prefisso `myturn`: dati in `localStorage["myturn-v1"]`, altre chiavi `myturn-*`, copie del service worker `myturn-VERSIONE-IMPRONTA` e `myturn-lib-IMPRONTA`, `MYTURN_I18N`, `MYTURN_COUNTRIES`, `myturnDebug`. Il nome visibile è `APP` in `index.html`.
 - **Lingue:** 23.
 - **Paesi:** 41, con le loro festività e le regole sul riposo; per Stati Uniti, Brasile, Canada, Australia e altri anche stati, province o regioni.
-- **Versione:** è in `APP_VERSION` dentro `app.js`, nella riga `app.js?v=…` di `index.html` e in `version.json`.
+- **Versione:** è in `APP_VERSION` dentro `app.js`, nelle righe `app.js?v=…` e `countries.js?v=…` di `index.html`, in `version.json` e in `sw.js`. La cambia `node tools/release.js NUMERO` (vedi "Rilascio").
 
 ## File
 
@@ -27,7 +27,8 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 | `index.html` | La pagina: HTML e CSS, senza build. In fondo carica `countries.js` e `app.js?v=VERSIONE`. |
 | `app.js` | Tutto il codice dell'app (fino alla 2.16 stava dentro `index.html`). Sta dentro una funzione: niente è globale, tranne `window.myturnDebug`. |
 | `guide.js`, `payslip.js`, `schedule.js`, `monthpdf.js` | **Parti caricate quando servono** (vedi sotto): Guida, lettura della busta paga, foglio dei turni, PDF del mese. |
-| `tools/parts.json` | L'elenco delle parti. Lo leggono `tools/i18n/extract.js` e `mklang.py` (frasi da tradurre) e `tools/app/copy-web.js` (app nativa). Una parte nuova va aggiunta qui e nell'elenco di `sw.js`. |
+| `tools/parts.json` | L'elenco delle parti. Lo leggono `tools/i18n/extract.js` e `mklang.py` (frasi da tradurre), `tools/app/copy-web.js` (app nativa) e `tools/release.js` (impronte per `sw.js`). Una parte nuova va aggiunta qui. |
+| `tools/release.js` | Prepara un rilascio: numero di versione, impronte dei file in `sw.js`, controlli (`--check`) e confronto con il sito online (`--live URL`). Vedi "Rilascio". |
 | `countries.js` | Profili dei paesi: festività, regioni, regole, valuta, lingua. **Generato** da `tools/countries/` (vedi sotto). |
 | `lang/xx.js` | Traduzioni: `(window.MYTURN_I18N=…)["xx"]={…}`. Le chiavi sono le frasi italiane. **Generati** da `tools/i18n/`. |
 | `fonts/pdf-*.ttf` | Font del PDF del mese, con lettere latine, greche e cirilliche (licenza OFL). |
@@ -35,7 +36,7 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 | `_bozze/` | Informativa privacy (`privacy.html`) e condizioni d'uso (`termini.html`), italiano e inglese, con `legal.css` e `legal.js`. **Non pubblicate**: GitHub Pages usa Jekyll, che salta le cartelle con `_`. Titolare: Lorenz Belfiore. Manca l'email di contatto (segnaposto `[email]`). |
 | `vendor/pdfjs/` | pdf.js 6.2.108, versione "legacy" (Apache-2.0). Si carica solo quando si legge una busta paga o un foglio dei turni. |
 | `vendor/tesseract/` | Tesseract.js 6 (Apache-2.0): motore LSTM in WebAssembly (`core/`) e lingue `eng`, `ell`, `bul` (`lang/*.traineddata.gz`, bastano per sigle, numeri e nomi in alfabeto latino, greco e cirillico). Si carica solo per le foto e i PDF scansionati del foglio dei turni. **Scaricato dal workflow** `.github/workflows/vendor.yml` (npm non funziona in locale): per aggiornarlo si cambia quel file o lo si avvia a mano, poi `git pull`. |
-| `sw.js` | Service worker: prima prova la rete, poi la cache. La cache si chiama `myturn-vN`: N va aumentato a ogni rilascio. |
+| `sw.js` | Service worker: l'app si apre dalla copia sul dispositivo; la versione nuova si scarica in una copia a parte e viene controllata file per file (vedi "Copia sul dispositivo e aggiornamenti"). Il blocco in alto con versione e impronte lo scrive `tools/release.js`. Mostra anche le notifiche dei promemoria. |
 | `version.json` | Versione, data e note di rilascio (it, en, fr, de, es, pt). L'app la usa per proporre l'aggiornamento. |
 | `supabase/` | Server: tabelle (`migrations/`), funzioni (`functions/`) e istruzioni (`README.md`). |
 | `docs/` | `CONTROLLO-FESTIVITA.md` (verifica delle festività), `BUSTE-PAGA.md` (come vengono lette le buste paga). |
@@ -66,10 +67,19 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 
 ### Avvio
 
-- In testa a `index.html` c'è l'unico script scritto nella pagina: applica il tema prima che si veda qualcosa e controlla che `app.js` e `countries.js` arrivino. Se uno dei due non arriva riprova **una volta sola** da `index.html` (segno in `sessionStorage["myturn-boot"]`); se non arriva di nuovo mette la classe `bootfail` e compare l'avviso `#boot` con "Riprova" (testo fisso in italiano e in inglese: a quel punto le traduzioni non ci sono; `tools/i18n/extract.js` lo salta).
-- `#boot` compare da solo anche dopo 9 secondi (animazione CSS, senza JavaScript) se il codice resta a metà. `app.js` lo toglie come prima cosa.
+- In testa a `index.html` c'è l'unico script scritto nella pagina: applica il tema prima che si veda qualcosa e controlla che `app.js` e `countries.js` arrivino. Se uno dei due non arriva riprova **una volta sola** da `index.html` (segno in `sessionStorage["myturn-boot"]`); se non arriva di nuovo mette la classe `bootfail` e compare l'avviso `#boot` con "Riprova" (testo fisso in italiano e in inglese: a quel punto le traduzioni non ci sono; `tools/i18n/extract.js` e `translateDom` lo saltano).
+- **La pagina resta nascosta finché c'è `#boot`** (`body:has(>#boot) .app{visibility:hidden}`): `app.js` lo toglie dopo il primo disegno, in fondo al file, così la pagina compare tutta insieme e nella lingua giusta (prima si vedevano le caselle vuote, che poi si spostavano). Se ci mette più di mezzo secondo nel frattempo si vede il logo (`body::before`, scritto nel CSS). La 2.17.0 toglieva `#boot` come prima cosa: per questo la regola è legata a `#boot` e non a una classe messa dal codice nuovo (pagina nuova con codice vecchio si vede lo stesso).
+- `#boot` compare da solo dopo 9 secondi (animazione CSS, senza JavaScript) se il codice resta a metà.
 - Se manca `window.MYTURN_COUNTRIES`, `app.js` si ferma subito: aprendo senza i paesi `normSettings` rimetterebbe "Italia" nelle impostazioni salvate.
-- Nel passaggio dalla 2.16 (tutto dentro la pagina) alla 2.17 il tentativo da `index.html` ritrova, senza rete, la pagina vecchia completa nella copia del service worker.
+
+### Copia sul dispositivo e aggiornamenti (dalla 2.17.1)
+
+- **`sw.js`** (solo sul web, non nell'app nativa): risponde dalla copia `myturn-VERSIONE-IMPRONTA` per i file elencati in `FILES` (pagina, codice, parti, `team.js`, paesi, caratteri, icone: `CORE`; le lingue ci entrano quando vengono usate) e dalla copia `myturn-lib-IMPRONTA` per `vendor/` (si riempie al primo uso e resta tra una versione e l'altra). `version.json`, `sw.js` e tutto il resto passano dalla rete. Tocca solo le copie con il suo prefisso: su `blfrlrnz.github.io` vivono anche altri siti.
+- **Installazione di una versione nuova** (`fill`): ogni file viene preso dalla copia di prima se ha la stessa impronta (niente rete), altrimenti scaricato e confrontato con l'impronta. Se uno manca o è diverso l'installazione fallisce e resta in uso la versione di prima, intera. Le lingue che la copia di prima aveva passano in quella nuova. Niente `skipWaiting` all'installazione.
+- **Passaggio alla versione nuova** (in `app.js`, cerca `aggiornamenti`): il service worker nuovo aspetta (`reg.waiting`). `swAuto()` gli manda `skip` quando non disturba: app appena aperta o appena ripresa e non toccata (2,5 secondi), oppure messa da parte, e nessun pannello aperto, niente tour, nessun campo in uso (`swFree`). Altrimenti compare la barra `#upBar`; "Aggiorna" (`doUpdate`) fa lo stesso e, se serve, prima aspetta la fine dello scaricamento. Al cambio di service worker (`controllerchange`) la pagina si ricarica (`swReload`).
+- `checkUpdate` legge `version.json` (ogni 30 minuti, al ritorno nell'app, quando torna la rete) e chiama `reg.update()`. A ogni apertura la pagina manda `check`: se nella copia manca un file di base il service worker la ricompleta.
+- Nelle prove il service worker si accende con `window.__MYTURN_SW=1` (di suo si registra solo su https).
+- **Dopo aver cambiato un file dell'app va rilanciato `node tools/release.js`**: se le impronte in `sw.js` non corrispondono ai file pubblicati, chi ha già l'app non riceve l'aggiornamento (resta alla versione di prima).
 
 ### Ore, orari e giorno corrente
 
@@ -89,7 +99,7 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 - Le quattro parti: `guide.js` (`guidePart`: `helpData`, `renderHelp`, `openHelp`), `payslip.js` (`bpPart`: `bpLines`, `bpParse`, `bpRead`; la scheda `#bp` e `renderBpCard` restano in `app.js`), `schedule.js` (`schedulePart`: tutto il foglio dei turni, `imOpen`…`imPlan`), `monthpdf.js` (`pdfPart`: `monthPdf`, `loadPdfFonts`, `fontsReady`).
 - Se la parte non si scarica (prima volta senza rete) l'app mostra "Non sono riuscito a collegarmi…" (`partFail`).
 - `myturnDebug.parts` contiene le parti già caricate; `myturnDebug.bpLines` carica da sola `payslip.js`, le altre funzioni `bp*` e `im*` funzionano dopo che la parte è stata caricata.
-- Per spostare altro codice in una parte: scegliere righe intere di `app.js`, controllare quali nomi prende da fuori e quali vengono usati da fuori, e aggiungere il file a `tools/parts.json` e all'elenco di `sw.js`.
+- Per spostare altro codice in una parte: scegliere righe intere di `app.js`, controllare quali nomi prende da fuori e quali vengono usati da fuori, e aggiungere il file a `tools/parts.json` (poi `node tools/release.js`).
 
 ### Schermate e pannelli
 
@@ -244,7 +254,7 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 
 | Test | Cosa prova | Serve il server |
 |---|---|---|
-| `tests/editor-labels.js` | Scheda del giorno, etichette, annulla | no |
+| `tests/editor-labels.js` | Scheda del giorno, etichette, annulla. Apre la pagina come file: l'ultima riga ("badge after reload") a volte dà `true … 9` invece di `false … 11`, perché Chromium dopo il ricaricamento di una pagina `file://` può ripartire con i dati vuoti; non è un errore dell'app | no |
 | `tests/onboarding.js` | Schermata iniziale e regole del paese | no |
 | `tests/tools-sheets.js` | Schede degli Strumenti e salvataggio | no |
 | `tests/all-languages-320.js` | Tutti i pannelli in 23 lingue a 320 px, testo che esce o tagliato (circa 10 minuti; le foto di fi e hu vanno in `s54/`; i dati di prova vanno nel mese corrente). Nella turnazione le rotazioni pronte risultano "OFF": la riga scorre di lato, è voluto | sì |
@@ -266,6 +276,7 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 | `tests/sql/run.sh` | Le migrazioni del server su un Postgres 16 locale (schema `auth` finto, ruoli come Supabase), senza toccare il server vero. `tests/sql/turni-squadra.sql`: 31 controlli sulle funzioni della tappa 2; `tests/sql/turni-pronti.sql`: 15 sui turni pronti dell'azienda | no |
 | `tests/time-and-data.js` | Notti del cambio dell'ora (Italia e New York, anche turno spezzato e reperibilità), giorno che cambia con l'app aperta (anche a Capodanno e nella vista Anno), salvataggio rifiutato dal telefono, dati salvati rovinati con e senza copia precedente e con la sincronizzazione, richiesta di conservare i dati (41 controlli) | sì |
 | `tests/startup.js` | Avvio: codice che non arriva (un solo tentativo in più, poi l'avviso con "Riprova"), codice che resta a metà (avviso dopo 9 secondi), paesi che non arrivano (l'app non parte e il paese salvato non cambia), 320 px scuro (17 controlli) | sì |
+| `tests/offline-update.js` | Service worker e aggiornamenti, con un suo server (`tests/site-server.js`) che serve la versione di adesso e una finta 9.9.9: prima apertura, uso senza rete e con la rete che non risponde, "Aggiorna" dalla barra, passaggio da solo quando l'app viene messa da parte o riaperta, aggiornamento rovinato o a metà (resta la versione di prima), copie di altri siti non toccate, copia che si ricompleta (42 controlli, circa 2 minuti) | no |
 | `tests/sync.js` | Sincronizzazione tra due dispositivi con un server finto: password, unione, conflitti, cancellazioni, password dimenticata, niente in chiaro sul server | sì |
 
 - Le buste paga di prova sono in `tests/payslip/`. Si rigenerano con `gen.py`, `gen2.py` e `gen3.py`, che usano reportlab e pypdf.
@@ -273,11 +284,12 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 
 ## Rilascio
 
-1. Aumentare `APP_VERSION` in `app.js`, lo stesso numero nella riga `app.js?v=…` di `index.html` e `version` in `version.json`, scrivendo le note in it, en, fr, de, es e pt.
-2. Cambiare `myturn-vN` in `sw.js` in `myturn-v(N+1)`.
+1. Scrivere le novità in `version.json` (it, en, fr, de, es, pt): al massimo 160 caratteri per lingua, perché la barra dell'aggiornamento le taglia lì.
+2. `node tools/release.js NUMERO` (per esempio `2.18.0`): mette la versione in `app.js`, `index.html` e `version.json` (con la data di oggi) e riscrive in `sw.js` versione e impronte. Dopo ogni altra modifica ai file dell'app (pagina, codice, parti, lingue, caratteri, `vendor/`) rilanciare `node tools/release.js`.
 3. Se cambia qualcosa che l'utente vede, aggiornare il `README.md`.
-4. Lanciare i test che riguardano la modifica e controllare gli screenshot.
+4. Lanciare i test che riguardano la modifica e controllare gli screenshot. `node tools/release.js --check` deve dire "tutto a posto".
 5. Fare il commit con un messaggio in italiano che termina con le righe di attribuzione richieste, poi `git push origin main`. I tag non si possono inviare (errore 403): il proprietario li crea da GitHub.
+6. Qualche minuto dopo: `node tools/release.js --live https://blfrlrnz.github.io/MyTurn-/` deve dire "online tutto a posto".
 
 ## Cose ancora aperte (da decidere con il proprietario)
 
@@ -309,3 +321,4 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 | 2.15 | Lettura del foglio dei turni da PDF o foto (sul dispositivo: pdf.js, Tesseract.js, Vision su iPhone); su iPhone Live Activity (Dynamic Island e schermata di blocco), Siri e Comandi, tasto nel Centro di Controllo |
 | 2.16 | MyTurn Business in anteprima, solo in italiano: aziende, persone e inviti; turni della squadra per settimana o per mese, turni pronti dell'azienda, Pubblica con notifica, turni dell'azienda nel calendario del dipendente |
 | 2.17 | Il codice esce dalla pagina (`app.js` e quattro parti caricate quando servono); ore scritte come ore:minuti; orari che seguono l'orologio nelle notti del cambio dell'ora; "oggi" che cambia da solo a mezzanotte; avviso se il salvataggio fallisce e copia precedente dei dati; freccia per vedere tutti i turni rapidi; pulsanti alti 44; primo avvio con la domanda "Hai già un account?" e sabato lungo come gli altri giorni |
+| 2.17.1 | L'app si apre dalla copia sul dispositivo (subito, anche con poco segnale o senza rete); aggiornamenti scaricati per intero, controllati file per file e applicati quando non disturbano; la pagina compare tutta insieme, senza salti; `tools/release.js` per preparare i rilasci |
