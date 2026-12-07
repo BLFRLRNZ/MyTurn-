@@ -1,0 +1,22 @@
+# GitHub Pages pubblica questa cartella con Jekyll. Qui si dice cosa NON pubblicare: sul sito va solo l'app
+# (index.html, app.js e le sue parti, team.js, countries.js, lang/, fonts/, vendor/, sw.js, version.json,
+# manifest.webmanifest, le icone e, quando ci sarà, la versione di prova in beta/).
+# Una cartella o un file nuovo che non fa parte dell'app va aggiunto a questo elenco
+# (lo controlla tests/site-files.js, che costruisce il sito come fa GitHub).
+exclude:
+  - tests
+  - tools
+  - s54
+  - supabase
+  - docs
+  - android
+  - ios
+  - assets
+  - www
+  - node_modules
+  - CLAUDE.md
+  - README.md
+  - ROADMAP.md
+  - package.json
+  - package-lock.json
+  - capacitor.config.json

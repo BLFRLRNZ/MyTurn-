@@ -919,3 +919,4 @@ Trvá {x}.
 Nie, som tu prvýkrát
 Chcem si vytvoriť účet
 Miesto sa minulo alebo je ukladanie zablokované: čo teraz zmeníš, sa po zatvorení aplikácie stratí. Hneď si ulož kópiu.
+Skúšobná verzia

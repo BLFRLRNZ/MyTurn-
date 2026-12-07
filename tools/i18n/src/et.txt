@@ -919,3 +919,4 @@ Jah, login sisse
 Ei, see on esimene kord
 Soovin luua konto
 Ruum on otsas või salvestamine on blokeeritud: see, mida praegu muudad, läheb rakenduse sulgemisel kaotsi. Salvesta kohe koopia.
+Testversioon

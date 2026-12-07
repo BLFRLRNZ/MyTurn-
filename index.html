@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <!-- Cosa può caricare la pagina: solo file di questo sito e il server dell'account (Supabase). Gli script scritti nella pagina valgono solo
      se la loro impronta è qui (la calcola tools/release.js): codice infilato da fuori non parte. Nell'app nativa tools/app/copy-web.js toglie questa riga. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3zmtR3Hr47nZcHwIEntm1IT9CRRhe6bx3iSoVCQBoWM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://*.supabase.co data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zidRmqplZ1k4RJSt8MWCPPbGsVZj4nN8+ZY9SoxIrog=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://*.supabase.co data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <title>MyTurn</title>
 <meta name="description" content="MyTurn: il calendario dei tuoi turni di lavoro. Scegli l'inizio, la fine si calcola da sola.">
 <meta name="theme-color" content="#f1f2f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#090a0e" media="(prefers-color-scheme: dark)">
-<script>try{var t=localStorage.getItem("myturn-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+<script>try{var t=localStorage.getItem((/\/beta\/(index\.html)?$/.test(location.pathname)?"beta:":"")+"myturn-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
 /* se app.js o countries.js non arrivano: una volta si riprova da index.html (dove può esserci ancora la pagina di prima, completa), poi compare l'avviso #boot */
 addEventListener("error",function(e){var s=e.target;if(!s||s.tagName!=="SCRIPT"||!/\/(app|countries)\.js(\?|$)/.test(s.src||""))return;var again=1;try{again=sessionStorage.getItem("myturn-boot");sessionStorage.setItem("myturn-boot","1")}catch(x){}if(again)document.documentElement.className+=" bootfail";else location.replace("index.html")},true);</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -592,6 +592,8 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 .update button{border:0;border-radius:11px;padding:8px 13px;min-height:38px;font-weight:600}
 .update .go{background:var(--on-ink);color:var(--ink)}
 .update .later{background:transparent;color:inherit;opacity:.8}
+/* etichetta della versione di prova (…/beta/): si vede solo lì, non prende i tocchi */
+.betatag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:55;background:#b45309;color:#fff;font-size:10.5px;font-weight:600;line-height:1;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;padding:5px 10px;border-radius:999px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 /* la pagina resta nascosta finché c'è #boot, cioè finché app.js non l'ha disegnata la prima volta: compare tutta insieme, senza salti
    (dove :has() non c'è, la pagina si vede subito come prima) */
 body:has(>#boot) .app{visibility:hidden}
@@ -1307,8 +1309,9 @@ body:has(>#boot)::before{content:"";position:fixed;left:50%;top:42%;width:76px;h
 <div class="update warn" id="ldBar" role="alert" hidden><div><span id="ldMsg"></span></div><div class="acts"><button type="button" class="go" id="ldOk">Chiudi</button></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" hidden>Annulla</button></div>
 
+<div class="betatag" id="betaTag" hidden>Versione di prova</div>
 <div class="boot" id="boot" role="alert"><p>MyTurn non si è caricata del tutto: la connessione è debole o assente.<span lang="en">MyTurn did not load completely: the connection is weak or missing.</span></p><a href="index.html">Riprova · Try again</a></div>
-<script src="countries.js?v=2.17.2"></script>
-<script src="app.js?v=2.17.2"></script>
+<script src="countries.js?v=2.17.3"></script>
+<script src="app.js?v=2.17.3"></script>
 </body>
 </html>

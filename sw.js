@@ -11,19 +11,19 @@
 // l'aggiornamento non arriva a nessuno (lo controlla anche `node tools/release.js --check`).
 
 /* --- scritto da tools/release.js (node tools/release.js): non modificare a mano --- */
-const VERSION = "2.17.2";
-const TAG = "c7fe650b"; // cambia se cambia uno qualunque dei file qui sotto
+const VERSION = "2.17.3";
+const TAG = "c3f19759"; // cambia se cambia uno qualunque dei file qui sotto
 const LIB = "bc8d26f7"; // cambia se cambia qualcosa in vendor/
 const CORE = ["index.html","app.js","countries.js","guide.js","payslip.js","schedule.js","monthpdf.js","team.js","manifest.webmanifest","icon.svg","icon-192.png","fonts/geist.woff2","fonts/geist-mono.woff2","fonts/pdf-Regular.ttf","fonts/pdf-Bold.ttf"];
 const FILES = {
-  "index.html": "0889f27bae01a0fb",
-  "app.js": "b639b2cc3314770d",
+  "index.html": "19e014a938b3de83",
+  "app.js": "1668bdc1e013d3da",
   "countries.js": "464bc9c1174ed625",
   "guide.js": "17ac6e3ef5c1c012",
   "payslip.js": "7540d4e5f7faf7e8",
   "schedule.js": "89c2a28c84cb5af3",
   "monthpdf.js": "43d5ba54c81ee494",
-  "team.js": "e1fc987eb5fed90d",
+  "team.js": "99521acea29f5284",
   "manifest.webmanifest": "6f2982cdcddab57c",
   "icon.svg": "709add01b1f9c9ce",
   "icon-192.png": "e1aa9127768be423",
@@ -31,28 +31,28 @@ const FILES = {
   "fonts/geist-mono.woff2": "afaacc4c5fbba89d",
   "fonts/pdf-Regular.ttf": "fb34676990e86c2e",
   "fonts/pdf-Bold.ttf": "977df7d5884ad412",
-  "lang/bg.js": "52f7374b510332e0",
-  "lang/cs.js": "f3c925dbfc49258f",
-  "lang/da.js": "64cc2f0936d8c722",
-  "lang/de.js": "e67e8eda6dd198ff",
-  "lang/el.js": "0421446694f9cee0",
-  "lang/en.js": "c4b8b36ecbd15307",
-  "lang/es.js": "7b912c5cb10b777e",
-  "lang/et.js": "0a15023ae67f2f59",
-  "lang/fi.js": "02749b01f2957435",
-  "lang/fr.js": "7d815b9edc04db5f",
-  "lang/hr.js": "385aaa479b71708c",
-  "lang/hu.js": "5d11187b07a2e136",
-  "lang/lt.js": "4bf2cd45da105b10",
-  "lang/lv.js": "0edad4416754bd77",
-  "lang/nl.js": "d9bcf186a84e63a5",
-  "lang/pl.js": "54b4fc09f5dbf38c",
-  "lang/pt-BR.js": "028e8688a908ab35",
-  "lang/pt.js": "7568ba5a6c0c559c",
-  "lang/ro.js": "6f45d3f31a3c7bb4",
-  "lang/sk.js": "117a64b4cef4d3e5",
-  "lang/sl.js": "3e0270df55cd3c24",
-  "lang/sv.js": "becffb618ba4dc97"
+  "lang/bg.js": "7c039c1410ab0f57",
+  "lang/cs.js": "2c72251d80e64c4e",
+  "lang/da.js": "13169ebc1b120664",
+  "lang/de.js": "6a33bd25c09b4809",
+  "lang/el.js": "a1925215452d74ed",
+  "lang/en.js": "1220816f66d3c88b",
+  "lang/es.js": "d131ca370603672d",
+  "lang/et.js": "28b74a9718742e00",
+  "lang/fi.js": "9fdcd40bf8ff1646",
+  "lang/fr.js": "8fca37f4512ce342",
+  "lang/hr.js": "53e0b7023c4dc1f6",
+  "lang/hu.js": "d2d6eedb581f1a67",
+  "lang/lt.js": "b5fa9ac822e33e12",
+  "lang/lv.js": "8727e06a8c7e7634",
+  "lang/nl.js": "69542354d934e281",
+  "lang/pl.js": "d3d22b22a303d13a",
+  "lang/pt-BR.js": "95be9dfa5720731a",
+  "lang/pt.js": "f16c8652354b892c",
+  "lang/ro.js": "a9d276ea032021e5",
+  "lang/sk.js": "098904c0218eed04",
+  "lang/sl.js": "99b0f9941fde5590",
+  "lang/sv.js": "fb2dafafa39f4574"
 };
 /* --- fine --- */
 

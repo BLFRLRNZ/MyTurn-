@@ -1,0 +1,11 @@
+settings sections: Paese e festività | Lingua | Aspetto | Account | Aggiornamenti
+tools sections: Compila i turni | Ore e contratto | Personalizza | Condividi ed esporta | Backup | Aiuto
+tools closed: true wh open: true
+wd value: 8 | rules: Italia: almeno 11 ore di riposo tra due turni, in media al m
+sat saved: 5 week auto: 45
+rules saved: {"rest":12}
+ferie saved on close: 26
+bank0 saved on Esc: 4
+pay link opens py: true focus: py
+pOt saved: 25
+errors []

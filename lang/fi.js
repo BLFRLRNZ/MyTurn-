@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Kyllä, kirjaudun",
 "No, è la prima volta": "Ei, tämä on ensimmäinen kerta",
 "Voglio creare un account": "Haluan luoda tilin",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Tila on loppunut tai tallennus on estetty: nyt tekemäsi muutokset katoavat, kun suljet sovelluksen. Tallenna kopio heti."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Tila on loppunut tai tallennus on estetty: nyt tekemäsi muutokset katoavat, kun suljet sovelluksen. Tallenna kopio heti.",
+"Versione di prova": "Testiversio"
 };

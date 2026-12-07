@@ -919,3 +919,4 @@ Taip, prisijungiu
 Ne, tai pirmas kartas
 Noriu susikurti paskyrą
 Vieta baigėsi arba išsaugojimas užblokuotas: tai, ką dabar pakeisi, dings uždarius programėlę. Iškart išsaugok kopiją.
+Bandomoji versija

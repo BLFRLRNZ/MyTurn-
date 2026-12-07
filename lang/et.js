@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Jah, login sisse",
 "No, è la prima volta": "Ei, see on esimene kord",
 "Voglio creare un account": "Soovin luua konto",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Ruum on otsas või salvestamine on blokeeritud: see, mida praegu muudad, läheb rakenduse sulgemisel kaotsi. Salvesta kohe koopia."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Ruum on otsas või salvestamine on blokeeritud: see, mida praegu muudad, läheb rakenduse sulgemisel kaotsi. Salvesta kohe koopia.",
+"Versione di prova": "Testversioon"
 };

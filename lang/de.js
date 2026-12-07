@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Ja, ich melde mich an",
 "No, è la prima volta": "Nein, ich bin zum ersten Mal hier",
 "Voglio creare un account": "Ich möchte ein Konto erstellen",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Der Speicher ist voll oder das Speichern ist blockiert: Was du jetzt änderst, geht beim Schließen der App verloren. Speichere sofort eine Kopie."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Der Speicher ist voll oder das Speichern ist blockiert: Was du jetzt änderst, geht beim Schließen der App verloren. Speichere sofort eine Kopie.",
+"Versione di prova": "Testversion"
 };

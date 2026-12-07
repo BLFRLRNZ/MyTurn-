@@ -919,3 +919,4 @@ Igen, bejelentkezem
 Nem, először vagyok itt
 Fiókot szeretnék létrehozni
 Elfogyott a hely, vagy a mentés le van tiltva: amit most módosítasz, az alkalmazás bezárásakor elvész. Ments azonnal egy másolatot.
+Tesztverzió

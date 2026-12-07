@@ -919,3 +919,4 @@ Sim, vou entrar
 Não, é a primeira vez
 Quero criar uma conta
 O espaço acabou ou o salvamento está bloqueado: o que você alterar agora será perdido ao fechar o app. Salve uma cópia agora mesmo.
+Versão de teste

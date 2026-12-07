@@ -1021,5 +1021,6 @@
 "Sì, accedo": "Da, prijavljujem se",
 "No, è la prima volta": "Ne, ovo mi je prvi put",
 "Voglio creare un account": "Želim napraviti račun",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Nema više mjesta ili je spremanje blokirano: ono što sada promijeniš izgubit će se kad zatvoriš aplikaciju. Odmah spremi kopiju."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Nema više mjesta ili je spremanje blokirano: ono što sada promijeniš izgubit će se kad zatvoriš aplikaciju. Odmah spremi kopiju.",
+"Versione di prova": "Probna verzija"
 };

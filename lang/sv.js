@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Ja, jag loggar in",
 "No, è la prima volta": "Nej, det är första gången",
 "Voglio creare un account": "Jag vill skapa ett konto",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Utrymmet är slut eller så är sparandet blockerat: det du ändrar nu går förlorat när du stänger appen. Spara en kopia direkt."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Utrymmet är slut eller så är sparandet blockerat: det du ändrar nu går förlorat när du stänger appen. Spara en kopia direkt.",
+"Versione di prova": "Testversion"
 };

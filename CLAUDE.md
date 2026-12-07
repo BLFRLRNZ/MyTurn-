@@ -6,7 +6,7 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 
 - Parla e scrive in **italiano**. Le risposte vanno in italiano semplice, senza gergo tecnico. Prima il risultato, poi i dettagli.
 - Usa l'app su **iPhone 16 Pro Max**: le modifiche vanno pensate prima di tutto per il telefono, ma devono funzionare anche su computer.
-- Ogni modifica che si vede nell'app è un **rilascio**, secondo la lista "Rilascio" più sotto. Si lavora direttamente su `main`.
+- Ogni modifica che si vede nell'app è un **rilascio**, secondo la lista "Rilascio" più sotto. Si lavora direttamente su `main`; per le modifiche grosse o rischiose si può passare prima dal ramo `beta`, che finisce all'indirizzo di prova (vedi "Versione di prova").
 - I dati restano sul dispositivo. L'unico server è Supabase (vedi "Server"), usato per l'account, i promemoria e la sincronizzazione cifrata. Ogni altra funzione che richiede il server (calendario in abbonamento, condivisione) va discussa con il proprietario prima di farla.
 
 ## Cos'è
@@ -15,7 +15,7 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 
 - **Repository:** BLFRLRNZ/MyTurn- (con il trattino finale; prima BLFRLRNZ/IWork, il vecchio indirizzo rimanda qui), pubblicato con GitHub Pages. Per le API di GitHub serve il nome esatto `BLFRLRNZ/MyTurn-`.
 - **App per iPhone e Android:** la stessa pagina (`index.html` con `app.js` e le sue parti) dentro Capacitor (vedi "App per gli store").
-- **Nomi interni:** tutto usa il prefisso `myturn`: dati in `localStorage["myturn-v1"]`, altre chiavi `myturn-*`, copie del service worker `myturn-VERSIONE-IMPRONTA` e `myturn-lib-IMPRONTA`, `MYTURN_I18N`, `MYTURN_COUNTRIES`, `myturnDebug`. Il nome visibile è `APP` in `index.html`.
+- **Nomi interni:** tutto usa il prefisso `myturn`: dati in `localStorage["myturn-v1"]`, altre chiavi `myturn-*`, copie del service worker `myturn-VERSIONE-IMPRONTA` e `myturn-lib-IMPRONTA` (nella versione di prova: dati `beta:myturn-…`, copie `myturnbeta-…`), `MYTURN_I18N`, `MYTURN_COUNTRIES`, `myturnDebug`. Il nome visibile è `APP` in `index.html`.
 - **Lingue:** 23.
 - **Paesi:** 41, con le loro festività e le regole sul riposo; per Stati Uniti, Brasile, Canada, Australia e altri anche stati, province o regioni.
 - **Versione:** è in `APP_VERSION` dentro `app.js`, nelle righe `app.js?v=…` e `countries.js?v=…` di `index.html`, in `version.json` e in `sw.js`. La cambia `node tools/release.js NUMERO` (vedi "Rilascio").
@@ -46,7 +46,12 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 | `tools/app/copy-web.js` | Copia in `www/` (ignorata da git) i file che vanno dentro l'app. Il service worker no; dalla pagina toglie la riga `Content-Security-Policy`. |
 | `assets/` | Immagini di partenza per icone e schermata di avvio (le genera `@capacitor/assets` nel workflow). |
 | `ios/`, `android/` | Progetti nativi. **Creati e aggiornati dal workflow** `.github/workflows/app.yml`: prima di modificarli fare `git pull`. |
-| `.github/workflows/vendor.yml` | Scarica Tesseract.js da npm e lo salva in `vendor/tesseract/` con un commit del bot. |
+| `.github/workflows/vendor.yml` | Scarica Tesseract.js da npm e lo salva in `vendor/tesseract/` con un commit del bot (rilancia anche `tools/release.js`, perché `sw.js` tiene l'impronta di `vendor/`). |
+| `.github/workflows/prove.yml` | Le prove automatiche (`tests/run-all.js --all`, il sito costruito come fa GitHub Pages, le prove del database) a ogni push su `main` e su `beta`; per `beta`, se passano, pubblica la versione di prova. |
+| `.github/workflows/online.yml` | Dopo ogni pubblicazione del sito controlla che i file online corrispondano alle impronte (`tools/release.js --live`). |
+| `_config.yml` | Dice a GitHub Pages (Jekyll) cosa **non** pubblicare: sul sito va solo l'app. Una cartella o un file nuovo che non fa parte dell'app va aggiunto all'elenco `exclude` (lo controlla `tests/site-files.js`). |
+| `tools/beta.js`, `assets/beta/` | Preparano la versione di prova: copia dell'app con nome "MyTurn Prova" e icone con la fascia "PROVA". |
+| `beta/` | La versione di prova pubblicata. **La scrive il workflow** dal ramo `beta`: non si modifica a mano. |
 | `.github/workflows/app.yml` | Su GitHub: crea i progetti nativi, compila l'app iPhone per il simulatore e l'APK Android, e fa le foto. |
 
 ## Come è fatto il codice (`app.js`)
@@ -88,6 +93,16 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 - Se cambia lo script in testa alla pagina va rilanciato `node tools/release.js` (lo segnala anche `--check`): con l'impronta vecchia lo script non parte.
 - Nell'app nativa la riga viene tolta da `tools/app/copy-web.js` (i file sono già nel telefono e la pagina parla con Capacitor).
 - Su Safari più vecchio di iOS 16 `'wasm-unsafe-eval'` non è capito: lì la lettura delle foto del foglio dei turni (Tesseract) non parte; il resto funziona.
+
+### Versione di prova (dalla 2.17.3)
+
+- Indirizzo: `https://blfrlrnz.github.io/MyTurn-/beta/`. È la stessa app, senza modifiche al codice: `BETA` in `app.js` (e `sw.js`) lo capisce dall'indirizzo.
+- **Dati separati:** sta sullo stesso indirizzo della versione vera, quindi il browser le darebbe gli stessi dati. In `app.js`, subito dopo l'avvio, `localStorage` è sostituito da una copia che mette `beta:` davanti a ogni nome (`beta:myturn-v1`…); `team.js` riceve la stessa copia (`K.ls`); lo script in testa a `index.html` fa lo stesso per il tema. **Chi aggiunge codice che salva sul dispositivo deve usare quel `localStorage`** (dentro la funzione di `app.js`, o passato alle parti), mai `window.localStorage`.
+- **Service worker separato:** in `…/beta/` `sw.js` usa le copie `myturnbeta-…`; quello della versione vera lascia passare le richieste di `beta/`. Alla prima apertura la pagina di prova è ancora "sotto" il service worker della versione vera: `swMine()` in `app.js` serve a non contarlo.
+- Si riconosce dall'etichetta in basso "Versione di prova" (`#betaTag`), dal nome "MyTurn Prova" e dalle icone con la fascia (li mette `tools/beta.js`, che poi ricalcola le impronte della copia).
+- **Come si pubblica:** `git push origin <ramo>:beta` (o lavorare sul ramo `beta`). Il workflow `prove.yml` lancia le prove e, se passano, scrive la copia nella cartella `beta/` di `main` con un commit del bot; dopo un paio di minuti è online. Poi, per pubblicarla a tutti, si porta il lavoro su `main` con un rilascio normale. Dopo un commit del bot su `main` serve `git pull --rebase`.
+- Parte senza account. Se nella versione di prova si fa l'accesso con l'account vero, sincronizzazione e promemoria lavorano sui **dati veri del server**: per provare cose che toccano il server conviene un account di prova.
+- Prova: `tests/beta.js`.
 
 ### Ore, orari e giorno corrente
 
@@ -259,19 +274,26 @@ Gli stati di Stati Uniti e Brasile sono in `states.py`, **generato**: si clona l
 
 ## Test
 
-I test usano Playwright, che è già installato. Alcuni test leggono file con `fetch`: in quel caso bisogna avviare prima un server dalla cartella principale del progetto, con `python3 -m http.server 8765`. Le immagini prodotte vanno in `$OUT` (di solito `/tmp/myturn-tests`).
+`node tests/run-all.js` lancia tutte le prove (meno quella lenta delle 23 lingue: con `--all` anche quella) e dice quali passano; avvia da sé il server su 8765 se non c'è. Con una o più parole lancia solo le prove che le hanno nel nome (`node tests/run-all.js sync beta`). Le stesse prove girano su GitHub a ogni push su `main` e su `beta` (`.github/workflows/prove.yml`): il risultato si vede con `gh api "repos/BLFRLRNZ/MyTurn-/actions/runs?per_page=5"`, le uscite nei log del job.
+
+Tre tipi di prova (elenco in `tests/run-all.js`):
+- quelle che stampano righe `ok`/`FAIL` ed escono con 1 se qualcosa non va;
+- quelle più vecchie, che stampano quello che vedono senza giudicarlo: la loro uscita, tolte date e tempi, viene confrontata con `tests/expected/NOME.txt`. Se l'app cambia comportamento la differenza salta fuori; se il cambiamento è voluto: `node tests/run-all.js NOME --update`, poi controllare `git diff tests/expected`;
+- `layout-audit.js` resta uno strumento da lanciare a mano (le misure dipendono dalla macchina).
+
+Una prova singola si lancia anche da sola (`node tests/NOME.js`); quelle con "sì" nell'ultima colonna vogliono un server dalla cartella principale: `python3 -m http.server 8765`. I test usano Playwright, che è già installato. Le immagini prodotte vanno in `$OUT` (di solito `/tmp/myturn-tests`).
 
 | Test | Cosa prova | Serve il server |
 |---|---|---|
-| `tests/editor-labels.js` | Scheda del giorno, etichette, annulla. Apre la pagina come file: l'ultima riga ("badge after reload") a volte dà `true … 9` invece di `false … 11`, perché Chromium dopo il ricaricamento di una pagina `file://` può ripartire con i dati vuoti; non è un errore dell'app | no |
-| `tests/onboarding.js` | Schermata iniziale e regole del paese | no |
-| `tests/tools-sheets.js` | Schede degli Strumenti e salvataggio | no |
+| `tests/editor-labels.js` | Scheda del giorno, etichette, annulla (uscita confrontata con `tests/expected/`). Non va lanciata su una pagina aperta come file (`file://`): lì Chromium, dopo un ricaricamento, a volte riparte con i dati vuoti | sì |
+| `tests/onboarding.js` | Schermata iniziale e regole del paese (uscita confrontata con `tests/expected/`) | sì |
+| `tests/tools-sheets.js` | Schede degli Strumenti e salvataggio (uscita confrontata con `tests/expected/`) | sì |
 | `tests/all-languages-320.js` | Tutti i pannelli in 23 lingue a 320 px, testo che esce o tagliato (circa 10 minuti; le foto di fi e hu vanno in `s54/`; i dati di prova vanno nel mese corrente). Nella turnazione le rotazioni pronte risultano "OFF": la riga scorre di lato, è voluto | sì |
 | `tests/payslip-models.js` | 14 buste paga: 4 italiane, poi Spagna, Stati Uniti, Regno Unito, Germania, Francia, Paesi Bassi, Svezia, Polonia, Brasile, Australia (Austria è nella riga sotto) | sì |
 | `tests/payslip-countries.js` | Le buste di altri 22 paesi, compresa l'Austria | sì |
 | `tests/payslip-sheet.js` | Scheda Busta paga, PDF con password, scansione | sì |
 | `tests/tour-first-run.js` | Il tour parte una volta sola e si riapre dalla Guida | sì |
-| `tests/tour-all-languages.js` | Il tour resta dentro lo schermo in 23 lingue | no |
+| `tests/tour-all-languages.js` | Il tour resta dentro lo schermo in 23 lingue | sì |
 | `tests/account-reminders.js` | Accesso, uscita e promemoria con un Supabase finto | sì |
 | `tests/auth-onboarding.js` | Due telefoni con un server finto: registrazione al primo avvio, accesso che ritrova tutto, password sbagliata, password dimenticata | sì |
 | `tests/layout-audit.js` | Apre ogni schermata e pannello e cerca campi sovrapposti, attaccati o che escono; foto in `$OUT/layout`. Uso: `node tests/layout-audit.js 430 it` (alcune segnalazioni sono volute: righe che scorrono, cifre sopra l'etichetta, tabelle) | sì |
@@ -288,6 +310,8 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 | `tests/startup.js` | Avvio: codice che non arriva (un solo tentativo in più, poi l'avviso con "Riprova"), codice che resta a metà (avviso dopo 9 secondi), paesi che non arrivano (l'app non parte e il paese salvato non cambia), 320 px scuro (17 controlli) | sì |
 | `tests/offline-update.js` | Service worker e aggiornamenti, con un suo server (`tests/site-server.js`) che serve la versione di adesso e una finta 9.9.9: prima apertura, uso senza rete e con la rete che non risponde, "Aggiorna" dalla barra, passaggio da solo quando l'app viene messa da parte o riaperta, aggiornamento rovinato o a metà (resta la versione di prima), copie di altri siti non toccate, copia che si ricompleta (42 controlli, circa 2 minuti) | no |
 | `tests/security-policy.js` | La riga Content-Security-Policy: l'app parte e carica parti, libreria dei PDF, immagini e server dell'account senza infrangerla; script scritti nella pagina da fuori, codice negli attributi, script di altri siti, `eval` e dati mandati altrove vengono fermati (14 controlli) | sì |
+| `tests/beta.js` | La versione di prova accanto a quella vera nello stesso browser: etichetta e nome, dati separati (`beta:`), service worker e copie separate, tutte e due senza rete, un aggiornamento della versione vera non tocca quella di prova (20 controlli) | no |
+| `tests/site-files.js` | Il sito come lo costruisce GitHub Pages (Jekyll, `_config.yml`): c'è tutta l'app, identica byte per byte, e nient'altro. In locale serve `gem install jekyll -v 3.10.0`, se no viene saltata; su GitHub usa il costruttore vero | no |
 | `tests/sync.js` | Sincronizzazione tra due dispositivi con un server finto: password, unione, conflitti, cancellazioni, password dimenticata, niente in chiaro sul server | sì |
 
 - Le buste paga di prova sono in `tests/payslip/`. Si rigenerano con `gen.py`, `gen2.py` e `gen3.py`, che usano reportlab e pypdf.
@@ -298,9 +322,9 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 1. Scrivere le novità in `version.json` (it, en, fr, de, es, pt): al massimo 160 caratteri per lingua, perché la barra dell'aggiornamento le taglia lì.
 2. `node tools/release.js NUMERO` (per esempio `2.18.0`): mette la versione in `app.js`, `index.html` e `version.json` (con la data di oggi), ricalcola l'impronta dello script scritto nella pagina e riscrive in `sw.js` versione e impronte. Dopo ogni altra modifica ai file dell'app (pagina, codice, parti, lingue, caratteri, `vendor/`) rilanciare `node tools/release.js`.
 3. Se cambia qualcosa che l'utente vede, aggiornare il `README.md`.
-4. Lanciare i test che riguardano la modifica e controllare gli screenshot. `node tools/release.js --check` deve dire "tutto a posto".
+4. `node tests/run-all.js` deve dire "tutte le prove passano" (comprende `node tools/release.js --check`); guardare gli screenshot delle schermate toccate.
 5. Fare il commit con un messaggio in italiano che termina con le righe di attribuzione richieste, poi `git push origin main`. I tag non si possono inviare (errore 403): il proprietario li crea da GitHub.
-6. Qualche minuto dopo: `node tools/release.js --live https://blfrlrnz.github.io/MyTurn-/` deve dire "online tutto a posto".
+6. Qualche minuto dopo: `node tools/release.js --live https://blfrlrnz.github.io/MyTurn-/` deve dire "online tutto a posto" (lo fa anche il workflow `online.yml`), e il workflow "Prove" deve finire in verde: `gh api "repos/BLFRLRNZ/MyTurn-/actions/runs?per_page=5"`.
 
 ## Cose ancora aperte (da decidere con il proprietario)
 
@@ -334,3 +358,4 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 | 2.17 | Il codice esce dalla pagina (`app.js` e quattro parti caricate quando servono); ore scritte come ore:minuti; orari che seguono l'orologio nelle notti del cambio dell'ora; "oggi" che cambia da solo a mezzanotte; avviso se il salvataggio fallisce e copia precedente dei dati; freccia per vedere tutti i turni rapidi; pulsanti alti 44; primo avvio con la domanda "Hai già un account?" e sabato lungo come gli altri giorni |
 | 2.17.1 | L'app si apre dalla copia sul dispositivo (subito, anche con poco segnale o senza rete); aggiornamenti scaricati per intero, controllati file per file e applicati quando non disturbano; la pagina compare tutta insieme, senza salti; `tools/release.js` per preparare i rilasci |
 | 2.17.2 | La pagina dichiara cosa può caricare (Content-Security-Policy): solo file del sito e server dell'account; codice infilato da fuori non parte |
+| 2.17.3 | Versione di prova all'indirizzo `…/beta/` con dati separati; prove automatiche su GitHub a ogni pubblicazione (`tests/run-all.js`); sul sito pubblico solo i file dell'app (`_config.yml`) |

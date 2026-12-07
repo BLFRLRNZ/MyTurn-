@@ -1,11 +1,13 @@
 #!/bin/bash
-# Prova le migrazioni del server su un Postgres 16 locale, senza toccare Supabase.
+# Prova le migrazioni del server su un Postgres locale (16 o più recente), senza toccare Supabase.
 # Uso (da root, nella cartella del progetto): tests/sql/run.sh tests/sql/turni-squadra.sql
 # Crea al primo uso un database di prova in /var/lib/postgresql/myturn-test (utente postgres, porta 5499),
 # lo ricrea a ogni lancio con uno schema "auth" finto (auth.users, auth.uid() dai claims) e i ruoli anon e authenticated
 # come su Supabase, applica le migrazioni e stampa le righe "ok" / "FAIL" dello script.
 set -e
-BIN=/usr/lib/postgresql/16/bin; DIR=/var/lib/postgresql/myturn-test; SOCK=/var/run/postgresql
+BIN=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1); DIR=/var/lib/postgresql/myturn-test; SOCK=/var/run/postgresql
+[ -x "$BIN/initdb" ] || { echo "saltata: PostgreSQL non è installato"; exit 0; }
+[ "$(id -u)" = 0 ] || { echo "saltata: serve root (sudo) per avviare il database di prova"; exit 0; }
 if ! su postgres -s /bin/bash -c "$BIN/pg_isready -q -h $SOCK -p 5499"; then
   [ -d $DIR/data ] || su postgres -s /bin/bash -c "mkdir -p $DIR && $BIN/initdb -D $DIR/data -A trust -U postgres >/dev/null"
   su postgres -s /bin/bash -c "$BIN/pg_ctl -D $DIR/data -o '-p 5499 -k $SOCK' -l $DIR/log.txt start >/dev/null"; sleep 1

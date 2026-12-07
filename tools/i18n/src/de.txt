@@ -919,3 +919,4 @@ Ja, ich melde mich an
 Nein, ich bin zum ersten Mal hier
 Ich möchte ein Konto erstellen
 Der Speicher ist voll oder das Speichern ist blockiert: Was du jetzt änderst, geht beim Schließen der App verloren. Speichere sofort eine Kopie.
+Testversion

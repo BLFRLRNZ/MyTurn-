@@ -1,0 +1,13 @@
+== busta_a.pdf | Busta di ottobre 2026. Ho letto: straordinario, notturno, domeniche e festivi, ferie godute, permessi goduti, ferie residue, permessi residui, totale lordo, netto. Controlla i numeri evidenziati e completa a mano quelli che mancano.
+  stored {"2026-10":{"ot":14,"night":22,"fest":8,"ferie":2,"perm":4,"ferieRes":4.67,"permRes":22,"gross":2293.46,"net":1669,"src":"pdf"}}
+  cmp: 2 differenze con le ore che hai segnatoottobre 2026SegnateIn bustaStraordinario8 h in più in busta6 h14 hNotturno18 h in meno in busta40 h22 hDomeniche e festivi8 h8 hFerie godute2 g2 gPermessi goduti4 h4 hTotale lordoStima dell'app, solo indicativa2028,78 €2293,46 €
+== busta_b.pdf | Busta di ottobre 2026. Ho letto: straordinario, notturno, domeniche e festivi, ferie godute, permessi goduti, ferie residue, permessi residui, totale lordo, netto. Controlla i numeri evidenziati e completa a mano quelli che mancano.
+  stored {"2026-10":{"ot":9.5,"night":18,"fest":12,"ferie":2,"perm":3,"ferieRes":12.5,"permRes":18,"gross":2008.9,"net":1523,"src":"pdf"}}
+== busta_scan.pdf | Questo PDF non contiene testo, forse è una scansione o una foto. Scrivi i numeri a mano.
+  stored {"2026-10":{"ot":9.5,"night":18,"fest":12,"ferie":2,"perm":3,"ferieRes":12.5,"permRes":18,"gross":2008.9,"net":1523,"src":"pdf"}}
+== busta_pw.pdf | Il PDF è protetto da una password. Spesso è il tuo codice fiscale oppure una password che ti ha dato l'azienda.
+  wrong: Password sbagliata, riprova.
+  right: Busta di ottobre 2026. Ho letto: straordinario, notturno, domeniche e festivi, ferie godute, permessi goduti, ferie residue, permessi residui, totale lordo, netto. Controlla i numeri evidenziati e completa a mano quelli che mancano.
+  stored {"2026-10":{"ot":14,"night":22,"fest":8,"ferie":2,"perm":4,"ferieRes":4.67,"permRes":22,"gross":2293.46,"net":1669,"src":"pdf"}}
+card:
+errors []

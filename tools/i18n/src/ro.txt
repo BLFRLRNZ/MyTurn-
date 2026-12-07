@@ -919,3 +919,4 @@ Da, mă conectez
 Nu, e prima dată
 Vreau să creez un cont
 Spațiul s-a terminat sau salvarea este blocată: ce modifici acum se pierde când închizi aplicația. Salvează imediat o copie.
+Versiune de test

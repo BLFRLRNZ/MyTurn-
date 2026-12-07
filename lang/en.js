@@ -920,5 +920,6 @@
 "Sì, accedo": "Yes, sign in",
 "No, è la prima volta": "No, this is my first time",
 "Voglio creare un account": "I want to create an account",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Storage is full or saving is blocked: what you change now will be lost when you close the app. Save a copy right away."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Storage is full or saving is blocked: what you change now will be lost when you close the app. Save a copy right away.",
+"Versione di prova": "Test version"
 };

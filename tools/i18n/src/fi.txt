@@ -919,3 +919,4 @@ Kyllä, kirjaudun
 Ei, tämä on ensimmäinen kerta
 Haluan luoda tilin
 Tila on loppunut tai tallennus on estetty: nyt tekemäsi muutokset katoavat, kun suljet sovelluksen. Tallenna kopio heti.
+Testiversio

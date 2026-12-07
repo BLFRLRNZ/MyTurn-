@@ -919,3 +919,4 @@ Da, prijavljujem se
 Ne, ovo mi je prvi put
 Želim napraviti račun
 Nema više mjesta ili je spremanje blokirano: ono što sada promijeniš izgubit će se kad zatvoriš aplikaciju. Odmah spremi kopiju.
+Probna verzija

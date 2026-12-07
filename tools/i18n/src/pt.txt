@@ -919,3 +919,4 @@ Sim, inicio sessão
 Não, é a primeira vez
 Quero criar uma conta
 O espaço acabou ou a gravação está bloqueada: o que alterar agora perde-se ao fechar a app. Guarde já uma cópia.
+Versão de teste

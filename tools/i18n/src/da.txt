@@ -919,3 +919,4 @@ Ja, jeg logger ind
 Nej, det er første gang
 Jeg vil oprette en konto
 Der er ikke mere plads, eller lagring er blokeret: det, du ændrer nu, går tabt, når du lukker appen. Gem en kopi med det samme.
+Testversion

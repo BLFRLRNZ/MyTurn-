@@ -9,6 +9,14 @@ const $=id=>document.getElementById(id);
    così la pagina compare tutta insieme e nella lingua giusta, invece di mostrare prima le caselle vuote e poi spostarle. */
 if(!window.MYTURN_COUNTRIES){document.documentElement.classList.add("bootfail");return;}
 try{sessionStorage.removeItem("myturn-boot");}catch(e){}
+/* La versione di prova (…/beta/, la prepara tools/beta.js) vive sullo stesso indirizzo di quella vera, quindi il browser
+   le dà lo stesso posto dove salvare. Perché non tocchi i dati veri, tutto quello che salva ha "beta:" davanti al nome:
+   da qui in giù `localStorage` è una copia che lo aggiunge da sé, e il resto del codice scrive "myturn-…" come sempre.
+   Se il browser non lascia salvare niente, leggere dà "vuoto" e scrivere dà errore (lo raccoglie saveLocal, che avvisa). */
+const BETA=/\/beta\/(index\.html)?$/.test(location.pathname);
+const localStorage=(()=>{let L=null;try{L=window.localStorage;}catch(e){}
+  if(!L)return{getItem:()=>null,setItem:()=>{throw new Error("localStorage");},removeItem:()=>{}};
+  return BETA?{getItem:k=>L.getItem("beta:"+k),setItem:(k,v)=>L.setItem("beta:"+k,v),removeItem:k=>L.removeItem("beta:"+k)}:L;})();
 /* informativa privacy e condizioni d'uso (pagine del sito, in italiano e in inglese) */
 const SITE="https://blfrlrnz.github.io/MyTurn-/";
 /* le pagine sono pronte in _bozze/ (non pubblicate): manca l'email di contatto. Quando c'è, spostarle nella cartella
@@ -107,7 +115,7 @@ function translateDom(){const w=document.createTreeWalker(document.body,NodeFilt
     ["placeholder","aria-label","title","alt"].forEach(a=>{if(!el.hasAttribute(a))return;if(m[a]==null)m[a]=el.getAttribute(a);el.setAttribute(a,t(m[a]));});});
   document.documentElement.lang=LANG;}
 const hosted=!!(window.claude&&window.claude.use);
-const APP_VERSION="2.17.2";
+const APP_VERSION="2.17.3";
 const LOGO={arcs:[["M206.6 103.8A160 160 0 0 1 412.5 222.7","#7C7FFF"],["M412.5 289.3A160 160 0 0 1 206.6 408.2","#FFB61D"],["M148.9 374.9A160 160 0 0 1 148.9 137.1","#FF6B3D"]],hands:["M256 256L256.0 172.0","M256 256L308.0 286.0"]};
 const LOGO_PDF="1 J 0.486 0.498 1.000 RG 48 w 206.6 103.8 m 249.7 89.8 296.7 94.8 336.0 117.4 c 375.3 140.1 403.1 178.4 412.5 222.7 c S 1.000 0.714 0.114 RG 48 w 412.5 289.3 m 403.1 333.6 375.3 371.9 336.0 394.6 c 296.7 417.2 249.7 422.2 206.6 408.2 c S 1.000 0.420 0.239 RG 48 w 148.9 374.9 m 115.2 344.6 96.0 301.3 96.0 256.0 c 96.0 210.7 115.2 167.4 148.9 137.1 c S 1 1 1 RG 30 w 256 256 m 256.0 172.0 l S 1 1 1 RG 30 w 256 256 m 308.0 286.0 l S 1 1 1 rg 278 256 m 278 268.2 268.2 278 256 278 c 243.8 278 234 268.2 234 256 c 234 243.8 243.8 234 256 234 c 268.2 234 278 243.8 278 256 c f";
 function drawLogo(g,x,y,size){g.save();g.translate(x,y);g.scale(size/512,size/512);const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,"#1c1f2a");gr.addColorStop(1,"#0a0b10");g.fillStyle=gr;g.beginPath();if(g.roundRect)g.roundRect(0,0,512,512,118);else g.rect(0,0,512,512);g.fill();g.lineCap="round";g.lineWidth=48;LOGO.arcs.forEach(a=>{g.strokeStyle=a[1];g.stroke(new Path2D(a[0]));});g.strokeStyle="#fff";g.lineWidth=30;LOGO.hands.forEach(h=>g.stroke(new Path2D(h)));g.fillStyle="#fff";g.beginPath();g.arc(256,256,22,0,7);g.fill();g.restore();}
@@ -1273,7 +1281,7 @@ async function coCreate(){const name=$("coTeamName").value.trim(),me=$("coMyName
 /* la sezione Squadra sta in team.js: si scarica solo per chi gestisce un'azienda */
 function coTeamLoad(){
   if(!coTeamJs)coTeamJs=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="team.js?v="+APP_VERSION;
-    s.onload=()=>{try{ok(window.MyTurnTeamInit({t,tn,esc,sbFetch,openDlg,unlockPage,toast,ctryName,coLoad,coErr,coFmt,coRoleName,SITE,NATIVE,CAP,
+    s.onload=()=>{try{ok(window.MyTurnTeamInit({t,tn,esc,sbFetch,openDlg,unlockPage,toast,ctryName,coLoad,coErr,coFmt,coRoleName,SITE,NATIVE,CAP,ls:localStorage,
       loc:()=>LOC,ctrys:()=>CTRYS,presets:()=>S.settings.presets.filter(p=>p.j!==2),stdHours,keyOf,dateOf,addDays,monday,toMin,kshort,kind,slot,fWDd,fWDM,lawWeek,showField,
       hol:k=>holidays(+k.slice(0,4))[k]||""}));}catch(e){coTeamJs=null;ko(e);}};
     s.onerror=()=>{coTeamJs=null;s.remove();ko(new Error("team.js"));};document.head.appendChild(s);});
@@ -1793,8 +1801,11 @@ try{upLast=+localStorage.getItem("myturn-upcheck")||0;}catch(e){}
 const canCheck=()=>!NATIVE&&/^https?:$/.test(location.protocol);
 /* il service worker si usa solo su https (nelle prove lo accende window.__MYTURN_SW) */
 const SWOK=!NATIVE&&"serviceWorker" in navigator&&(location.protocol==="https:"||!!window.__MYTURN_SW);
-let swReg=null,swHad=SWOK&&!!navigator.serviceWorker.controller,swAsked=false,swTouched=false,swLeft=false,swSeen=Date.now();
-const swNew=()=>swReg&&swReg.waiting&&navigator.serviceWorker.controller?swReg.waiting:null;
+/* la pagina è governata dal service worker di questa cartella? (la versione di prova, alla prima apertura, è ancora sotto
+   quello della versione vera, che per lei non fa niente: non conta) */
+const swMine=()=>{const c=SWOK&&navigator.serviceWorker.controller;return !!c&&c.scriptURL===new URL("sw.js",location.href).href;};
+let swReg=null,swHad=swMine(),swAsked=false,swTouched=false,swLeft=false,swSeen=Date.now();
+const swNew=()=>swReg&&swReg.waiting&&swMine()?swReg.waiting:null;
 /* niente di aperto e niente che si sta scrivendo: ricaricare la pagina adesso non fa perdere nulla */
 const swFree=()=>!document.querySelector("dialog[open]")&&!TR&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
 function swApply(){const w=swNew();if(!w)return false;swAsked=true;try{w.postMessage({type:"skip"});}catch(e){return false;}return true;}
@@ -1840,7 +1851,7 @@ async function doUpdate(){const go=$("upGo");go.textContent=t("Aggiorno…");go.
   if(swApply())return reload();
   let ok=false;try{await swReg.update();ok=await swReady(60000);}catch(e){}
   if(ok&&swApply())return reload();
-  if(ok||(!swReg.installing&&!swReg.waiting&&!navigator.serviceWorker.controller)){swLeft=true;location.reload();return;}/* pagina non ancora governata dal service worker: basta ricaricare */
+  if(ok||(!swReg.installing&&!swReg.waiting&&!swMine())){swLeft=true;location.reload();return;}/* pagina non ancora governata dal service worker: basta ricaricare */
   go.textContent=t("Aggiorna");go.disabled=false;toast(t("Non riesco a controllare gli aggiornamenti: verifica la connessione."));}
 $("upCheck").onclick=()=>checkUpdate(true);
 $("upGo").onclick=doUpdate;
@@ -1853,14 +1864,14 @@ if(canCheck()){
 }
 if(SWOK){
   /* la prima volta (nessun service worker prima) non c'è niente da ricaricare: si richiede solo la lingua in uso, che così entra nella copia */
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!swHad){swHad=true;if(LANG!=="it")fetch("lang/"+LANG+".js?v="+APP_VERSION).catch(()=>{});return;}swReload();});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!swMine())return;if(!swHad){swHad=true;if(LANG!=="it")fetch("lang/"+LANG+".js?v="+APP_VERSION).catch(()=>{});return;}swReload();});
   ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{swTouched=true;},{capture:true,passive:true}));
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){swTouched=false;swSeen=Date.now();}swAuto();});
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r;
     const watch=w=>{if(w)w.addEventListener("statechange",()=>{if(w.state==="installed")swAuto();});};
     watch(r.installing);r.addEventListener("updatefound",()=>watch(r.installing));swAuto();
     /* a ogni apertura: se nella copia sul dispositivo manca qualcosa, il service worker la ricompleta */
-    setTimeout(()=>{try{if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:"check"});}catch(e){}},5000);}).catch(()=>{});
+    setTimeout(()=>{try{if(swMine())navigator.serviceWorker.controller.postMessage({type:"check"});}catch(e){}},5000);}).catch(()=>{});
 }
 
 /* ---------- lingua: cambio e avvio ---------- */
@@ -1940,13 +1951,13 @@ function obStart(){OB.existing=Object.keys(S.days).length>0||!!S.settings.labels
   OB.wd=S.settings.wd;OB.sat=OB.existing?S.settings.sat:S.settings.wd;OB.satSet=false;OB.auth="";OB.step=0;OB.q="";obRender();openDlg($("ob"));
   if(OB.lang!==LANG)setLang(OB.lang).then(obRender);}
 
-window.myturnDebug={version:APP_VERSION,sw:()=>({reg:swReg,touched:swTouched,asked:swAsked}),coLoad,coOpenTeam,coPull,coFind,coNew:()=>coNew,CO:()=>CO,BIZ:()=>BIZ,remItems,wgData,syItems,syHash,syRun:()=>syRun(),S,apply,mark,startTour,tn,t,parts:PARTS,bpLines:async(...a)=>(await bpPart()).bpLines(...a),...Object.fromEntries(["bpParse","bpNum","bpSplit"].map(n=>[n,(...a)=>PARTS.payslip[n](...a)])),
+window.myturnDebug={version:APP_VERSION,beta:BETA,sw:()=>({reg:swReg,touched:swTouched,asked:swAsked}),coLoad,coOpenTeam,coPull,coFind,coNew:()=>coNew,CO:()=>CO,BIZ:()=>BIZ,remItems,wgData,syItems,syHash,syRun:()=>syRun(),S,apply,mark,startTour,tn,t,parts:PARTS,bpLines:async(...a)=>(await bpPart()).bpLines(...a),...Object.fromEntries(["bpParse","bpNum","bpSplit"].map(n=>[n,(...a)=>PARTS.payslip[n](...a)])),
   ...Object.fromEntries(["imParse","imPlan","imOcr","imRefine","imCanvas","imPrep","imDeskew","imLines","imHeader","imCell","imPdfPages"].map(n=>[n,(...a)=>PARTS.schedule[n](...a)])),holFor:(c,y,r)=>{const o=[S.settings.country,S.settings.region,S.settings.patron];S.settings.country=c;S.settings.region=r||"";S.settings.patron=null;const h=holidays(y);[S.settings.country,S.settings.region,S.settings.patron]=o;return h;},holidays,ruleDate,easterO,RULES:()=>RULES,WS:()=>WS};
 applyTheme(getTheme());
 applyCountry();
 (async()=>{try{await loadLang(LANG);if(LANG!=="it"&&!I18N[LANG])LANG="it";setLoc();relabelPresets();setNames();translateDom();
   setStatus();render();bkRender();}finally{/* la pagina si mostra adesso (anche se qualcosa è andato storto: meglio una pagina a metà che niente) */
-    const b=$("boot");if(b)b.remove();}
+    const b=$("boot");if(b)b.remove();$("betaTag").hidden=!BETA;}
   if(!S.settings.setup)obStart();loadTell();})();
 /* Il giorno cambia mentre l'app resta aperta (sul telefono resta in memoria anche per giorni): si ridisegna tutto,
    e se si stava guardando il mese (o l'anno) di ieri e intanto è cambiato si passa a quello nuovo. */

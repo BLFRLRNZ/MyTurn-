@@ -57,7 +57,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vendor/tesseract
+          # sw.js tiene l'impronta di vendor/: se le librerie cambiano va riscritta, altrimenti le prove lo segnalano
+          node tools/release.js
+          git add vendor/tesseract sw.js
           if git diff --cached --quiet; then echo "niente di nuovo"; else
             git commit -m "Librerie: Tesseract.js per leggere le foto del foglio dei turni [skip ci]"
             git pull --rebase origin main && git push origin HEAD:main

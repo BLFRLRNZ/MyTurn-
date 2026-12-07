@@ -919,3 +919,4 @@ Da, prijavim se
 Ne, tukaj sem prvič
 Želim ustvariti račun
 Prostora je zmanjkalo ali pa je shranjevanje blokirano: kar zdaj spremeniš, se bo ob zaprtju aplikacije izgubilo. Takoj shrani kopijo.
+Preizkusna različica

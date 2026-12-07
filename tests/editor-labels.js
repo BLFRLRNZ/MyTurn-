@@ -5,7 +5,7 @@ const D=()=>JSON.parse(localStorage.getItem('myturn-v1'));
 await p.clock.install({time:new Date('2026-11-10T11:00:00+01:00')});p.on('pageerror',e=>console.log('ERR',e.message));
 await p.addInitScript(()=>{if(localStorage.getItem('myturn-v1'))return;const d={};for(let i=1;i<=9;i++)d['2026-11-0'+i]={k:'w',s:'06:00'};
  localStorage.setItem('myturn-v1',JSON.stringify({days:d,settings:{setup:1,country:'IT',labels:[{id:'la',n:'Reparto A'},{id:'lb',n:'Reparto B'}]}}));});
-await p.goto('file://'+ROOT+'/index.html');await p.waitForTimeout(400);
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(400);
 const ev=f=>p.evaluate(f);
 console.log('badge before:',await p.isVisible('#toolsBadge'));
 await p.click('#toolsBtn');await p.waitForTimeout(200);await p.screenshot({path:path.join(OUT,'v18-tools.png')});await p.click('#tlClose');await p.waitForTimeout(200);

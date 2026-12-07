@@ -1008,5 +1008,6 @@
 "Sì, accedo": "Jā, piesakos",
 "No, è la prima volta": "Nē, šī ir pirmā reize",
 "Voglio creare un account": "Vēlos izveidot kontu",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Vieta ir beigusies vai saglabāšana ir bloķēta: tas, ko tagad mainīsi, pazudīs, aizverot lietotni. Uzreiz saglabā kopiju."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Vieta ir beigusies vai saglabāšana ir bloķēta: tas, ko tagad mainīsi, pazudīs, aizverot lietotni. Uzreiz saglabā kopiju.",
+"Versione di prova": "Testa versija"
 };

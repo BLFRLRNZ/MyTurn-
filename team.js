@@ -10,6 +10,7 @@
 window.MyTurnTeamInit=function(K){
 "use strict";
 const {t,tn,esc,sbFetch,openDlg,unlockPage,toast,ctryName,coLoad,coErr,coFmt,coRoleName,SITE,NATIVE,CAP,showField}=K;
+const localStorage=K.ls;/* quello dell'app: nella versione di prova tiene i dati separati da quelli veri */
 const loc=()=>K.loc();
 const ROLES=["titolare","responsabile","dipendente"];
 let C=null,P=[],INV={},cur=null,arm="",lastCode=null,view="list";

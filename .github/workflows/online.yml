@@ -1,0 +1,40 @@
+# Dopo ogni pubblicazione del sito (GitHub Pages) controlla che i file online siano proprio quelli attesi:
+# il service worker di chi ha già l'app scarta un aggiornamento se anche un solo file non corrisponde alla sua impronta,
+# e in quel caso nessuno riceverebbe la versione nuova. Si può lanciare anche a mano (Actions → Sito online → Run workflow).
+name: Sito online
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  online:
+    name: File online
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: La versione vera
+        run: |
+          for i in 1 2 3 4 5 6; do
+            node tools/release.js --live https://blfrlrnz.github.io/MyTurn-/ && exit 0
+            sleep 45
+          done
+          echo "::error::i file online non corrispondono alle impronte: chi ha già l'app non riceve l'aggiornamento"; exit 1
+      - name: La versione di prova (se c'è)
+        run: |
+          if ! curl -fsS -o /dev/null "https://blfrlrnz.github.io/MyTurn-/beta/sw.js"; then echo "Nessuna versione di prova online."; exit 0; fi
+          for i in 1 2 3 4; do
+            node tools/release.js --live https://blfrlrnz.github.io/MyTurn-/beta/ && exit 0
+            sleep 45
+          done
+          echo "::error::i file della versione di prova online non corrispondono alle impronte"; exit 1

@@ -919,3 +919,4 @@ Oui, je me connecte
 Non, c'est la première fois
 Je veux créer un compte
 L'espace est plein ou l'enregistrement est bloqué : ce que vous modifiez maintenant sera perdu à la fermeture de l'app. Enregistrez une copie tout de suite.
+Version d'essai

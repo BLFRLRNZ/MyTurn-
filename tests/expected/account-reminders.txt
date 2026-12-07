@@ -1,0 +1,16 @@
+acSect visible true | Nessun account: i dati restano solo su questo dispositivo.
+active ac
+empty email: Scrivi un indirizzo email valido.
+wrong pw: Email o password sbagliate. Se hai creato l'account con il solo codice via email, usa Password dimenticata? per sceglierne una.
+ok: Accesso eseguito. I tuoi dati sono sincronizzati su questo dispositivo. | Hai effettuato l'accesso come mario@esempio.it.
+rmBtn visible true
+need: false
+status: Promemoria attivi su questo dispositivo.
+test: Notifica inviata a 1 dispositivo.
+set_shifts calls 2
+items 6 {"s":"<data>","k":"w","r":"<data>","t":"Mattina alle 06:00","b":"Il turno inizia tra 30 minuti. 06:00–14:00"}
+saved settings rem {"on":1,"min":30,"j2":1,"oc":1}
+arm: Tocca di nuovo per eliminare tutto
+logout: Sei uscito. I tuoi turni restano su questo dispositivo. | auth null
+calls: /auth/v1/token, /auth/v1/token, /rest/v1/sync_meta, /rest/v1/sync_meta, /rest/v1/sync_meta, /rest/v1/rpc/save_push, /rest/v1/rpc/set_shifts, /rest/v1/rpc/set_shifts, /functions/v1/push-test, /rest/v1/rpc/forget_push, /rest/v1/rpc/set_shifts, /auth/v1/logout
+errors []

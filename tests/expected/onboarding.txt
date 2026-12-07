@@ -1,0 +1,17 @@
+NEW-IT open: true | Benvenuto in MyTurn | Il calendario dei tuoi turni. Scegli la lingua.
+ account step: Hai già un account?
+ step2: Dove lavori?
+ step3: La tua zona
+ summary: Lingua Italiano Paese Italia Regione o provincia Provincia di Bolzano (Alto Adige) Santo patrono Milano Turno 7 ore, sabato 5 Riposo minimo 11 ore Media massima 48 ore a settimana Ore notturne 22–06
+ saved: {"country":"IT","region":"BZ","patron":{"c":"Milano"},"wd":7,"sat":5,"week":40,"setup":1} closed true
+ reopen after reload? false | footer Sabato 5 ore, gli altri giorni 7 ore.
+NEW-IT errors []
+NEW-EN open: true | Welcome to MyTurn | The calendar for your shifts. Choose your language.
+ presets: Morning 06:00 Afternoon 14:00 Night 22:00 Day off Holiday Clear | lang en
+NEW-EN errors []
+EXISTING open: true | Novità: lingua e paese | Scegli lingua e paese: l'app si imposta con le regole e le festività giuste. I tuoi turni restano dove sono.
+ preselected: [ 'Italiano' ]
+ kept: [["2026-11-09"],["Alba"],1]
+ override: {"rest":12} | reset visible true | Italia: almeno 12 ore di riposo tra due turni, in media al massimo 48 ore a settimana, riposo settimanale di 24 ore. La settimana inizia di lunedì.
+ after reset: null 11
+EXISTING errors []

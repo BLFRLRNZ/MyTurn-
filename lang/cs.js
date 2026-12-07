@@ -1056,5 +1056,6 @@
 "Sì, accedo": "Ano, přihlásím se",
 "No, è la prima volta": "Ne, jsem tu poprvé",
 "Voglio creare un account": "Chci si vytvořit účet",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Došlo místo nebo je ukládání zablokované: co teď změníš, se po zavření aplikace ztratí. Hned si ulož kopii."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Došlo místo nebo je ukládání zablokované: co teď změníš, se po zavření aplikace ztratí. Hned si ulož kopii.",
+"Versione di prova": "Zkušební verze"
 };

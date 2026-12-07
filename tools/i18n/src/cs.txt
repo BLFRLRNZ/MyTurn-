@@ -919,3 +919,4 @@ Ano, přihlásím se
 Ne, jsem tu poprvé
 Chci si vytvořit účet
 Došlo místo nebo je ukládání zablokované: co teď změníš, se po zavření aplikace ztratí. Hned si ulož kopii.
+Zkušební verze

@@ -2,7 +2,7 @@
 // indirizzo (come GitHub Pages quando si pubblica una versione nuova) e può fingere una rete che cade, che non risponde
 // o che consegna un file rovinato. Lo usa tests/offline-update.js.
 //
-//   const srv = await require('./site-server.js').start({ a: cartellaA, b: cartellaB });
+//   const srv = await require('./site-server.js').start({ a: cartellaA, b: cartellaB });   // , 8765 per una porta precisa
 //   srv.base                       'http://127.0.0.1:PORTA/'
 //   srv.set({ root: 'b' })         da adesso serve la cartella b
 //   srv.set({ mode: 'drop' })      'ok' | 'drop' (connessione rifiutata: senza rete) | 'hang' (non risponde: poco segnale)
@@ -10,8 +10,8 @@
 //   srv.log                        le richieste servite [{ p, status }];  srv.clear() le azzera
 //   await srv.stop()
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.pdf': 'application/pdf', '.wasm': 'application/wasm', '.gz': 'application/gzip' };
-function start(roots) {
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.pdf': 'application/pdf', '.wasm': 'application/wasm', '.gz': 'application/gzip' };
+function start(roots, port = 0) {
   const st = { root: Object.keys(roots)[0], mode: 'ok', fail: null, tamper: null, delay: 0 }, log = [], socks = new Set();
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -36,7 +36,7 @@ function start(roots) {
     st.delay ? setTimeout(go, st.delay) : go();
   });
   server.on('connection', s => { socks.add(s); s.on('close', () => socks.delete(s)); });
-  return new Promise(ok => server.listen(0, '127.0.0.1', () => ok({
+  return new Promise((ok, ko) => server.once('error', ko).listen(port, '127.0.0.1', () => ok({
     base: 'http://127.0.0.1:' + server.address().port + '/', log,
     set(o) { Object.assign(st, o); }, clear() { log.length = 0; },
     asked(re) { return log.filter(x => re.test(x.p)); },

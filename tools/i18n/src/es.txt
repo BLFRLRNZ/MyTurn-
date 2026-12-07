@@ -919,3 +919,4 @@ Sí, inicio sesión
 No, es la primera vez
 Quiero crear una cuenta
 El espacio se ha agotado o el guardado está bloqueado: lo que cambies ahora se perderá al cerrar la app. Guarda una copia ahora mismo.
+Versión de prueba

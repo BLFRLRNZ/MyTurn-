@@ -1,0 +1,121 @@
+# Le prove automatiche e la versione di prova.
+#
+# 1. "Prove": a ogni pubblicazione (push su main), sul ramo di prova (beta) e a mano, GitHub rilancia le prove del
+#    progetto (tests/run-all.js): le stesse che si lanciano in locale. Non possono fermare la pubblicazione del sito
+#    (GitHub Pages pubblica da solo il ramo main), ma se una fallisce accanto al commit compare una X rossa e le uscite
+#    e le foto si scaricano dalla pagina dell'esecuzione (Actions → Prove → Artifacts).
+# 2. "Versione di prova": solo per il ramo beta e solo se le prove passano. Prepara la copia dell'app con
+#    tools/beta.js e la mette nella cartella beta/ del ramo main: dopo un paio di minuti è su
+#    https://blfrlrnz.github.io/MyTurn-/beta/ , con i suoi dati separati da quelli veri.
+name: Prove
+
+on:
+  push:
+    branches: [main, beta]
+    paths-ignore:
+      - 'ios/**'
+      - 'android/**'
+      - 's54/**'
+      - 'beta/**'
+  workflow_dispatch:
+
+concurrency:
+  group: prove-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    name: Prove
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OUT: ${{ runner.temp }}/myturn-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright e Chromium
+        run: |
+          npm install -g playwright@1.63.0
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+          playwright install --with-deps chromium
+      - name: Il sito come lo costruisce GitHub Pages
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Cosa finisce sul sito
+        run: node tests/site-files.js _site
+      - name: Prove del database (Postgres locale, il server vero non viene toccato)
+        run: |
+          set -o pipefail
+          for f in turni-squadra turni-pronti promemoria; do
+            echo "== $f"
+            sudo bash tests/sql/run.sh tests/sql/$f.sql | tee /tmp/sql-$f.log
+            if grep -qE "FAIL|ERROR" /tmp/sql-$f.log || ! grep -q "^ok" /tmp/sql-$f.log; then echo "::error::prova del database fallita: $f"; exit 1; fi
+          done
+      - name: Prove dell'app
+        run: node tests/run-all.js --all --jobs 2
+      - name: Uscite e foto delle prove
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prove
+          path: ${{ runner.temp }}/myturn-tests
+          retention-days: 7
+          if-no-files-found: ignore
+
+  beta:
+    name: Versione di prova
+    needs: prove
+    if: github.ref == 'refs/heads/beta'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Il ramo beta
+        uses: actions/checkout@v4
+        with:
+          path: src
+      - name: Il ramo main (quello pubblicato)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepara la versione di prova
+        run: node src/tools/beta.js "$RUNNER_TEMP/beta"
+      - name: La mette in main, nella cartella beta/
+        id: pubblica
+        run: |
+          cd main
+          rm -rf beta && cp -r "$RUNNER_TEMP/beta" beta
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A beta
+          if git diff --cached --quiet; then echo "La versione di prova online è già questa."; echo "nuova=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          V=$(node -p "require('./beta/version.json').version")
+          git commit -m "Versione di prova $V dal ramo beta (${GITHUB_SHA::7})"
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then echo "nuova=si" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Aspetta che sia online e controlla che i file siano quelli attesi
+        if: steps.pubblica.outputs.nuova == 'si'
+        run: |
+          TAG=$(grep -o 'const TAG = "[^"]*"' "$RUNNER_TEMP/beta/sw.js")
+          for i in $(seq 1 20); do
+            if curl -fsS "https://blfrlrnz.github.io/MyTurn-/beta/sw.js?t=$(date +%s)" | grep -qF "$TAG"; then
+              node src/tools/release.js --live https://blfrlrnz.github.io/MyTurn-/beta/ && exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::la versione di prova non risulta online dopo 10 minuti"; exit 1

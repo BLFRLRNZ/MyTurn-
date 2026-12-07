@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Ναι, συνδέομαι",
 "No, è la prima volta": "Όχι, είναι η πρώτη φορά",
 "Voglio creare un account": "Θέλω να δημιουργήσω λογαριασμό",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Ο χώρος τελείωσε ή η αποθήκευση είναι μπλοκαρισμένη: ό,τι αλλάξεις τώρα θα χαθεί όταν κλείσεις την εφαρμογή. Αποθήκευσε αμέσως ένα αντίγραφο."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Ο χώρος τελείωσε ή η αποθήκευση είναι μπλοκαρισμένη: ό,τι αλλάξεις τώρα θα χαθεί όταν κλείσεις την εφαρμογή. Αποθήκευσε αμέσως ένα αντίγραφο.",
+"Versione di prova": "Δοκιμαστική έκδοση"
 };

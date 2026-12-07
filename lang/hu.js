@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Igen, bejelentkezem",
 "No, è la prima volta": "Nem, először vagyok itt",
 "Voglio creare un account": "Fiókot szeretnék létrehozni",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Elfogyott a hely, vagy a mentés le van tiltva: amit most módosítasz, az alkalmazás bezárásakor elvész. Ments azonnal egy másolatot."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Elfogyott a hely, vagy a mentés le van tiltva: amit most módosítasz, az alkalmazás bezárásakor elvész. Ments azonnal egy másolatot.",
+"Versione di prova": "Tesztverzió"
 };

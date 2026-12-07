@@ -919,3 +919,4 @@ Ja, ik log in
 Nee, dit is de eerste keer
 Ik wil een account maken
 De opslag is vol of opslaan is geblokkeerd: wat je nu wijzigt, gaat verloren als je de app sluit. Bewaar meteen een kopie.
+Testversie

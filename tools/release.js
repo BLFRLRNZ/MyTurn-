@@ -78,7 +78,8 @@ for (const l of ['it', 'en', 'fr', 'de', 'es', 'pt']) {
 
 // ---------- 3. impronte dei file per il service worker ----------
 // CORE: sempre nella copia sul dispositivo. Le lingue (lang/*.js) ci entrano quando vengono usate.
-const parts = JSON.parse(read('tools/parts.json'));
+// l'elenco delle parti: quello della cartella su cui si lavora, o (per una copia che non ha tools/, come la versione di prova) quello accanto a questo file
+const parts = JSON.parse(fs.readFileSync(fs.existsSync(P('tools/parts.json')) ? P('tools/parts.json') : path.join(__dirname, 'parts.json'), 'utf8'));
 const CORE = ['index.html', 'app.js', 'countries.js', ...parts, 'team.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png',
   'fonts/geist.woff2', 'fonts/geist-mono.woff2', 'fonts/pdf-Regular.ttf', 'fonts/pdf-Bold.ttf'];
 const langs = fs.readdirSync(P('lang')).filter(f => f.endsWith('.js')).sort().map(f => 'lang/' + f);

@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Да, влизам",
 "No, è la prima volta": "Не, за първи път съм тук",
 "Voglio creare un account": "Искам да създам профил",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Мястото свърши или запазването е блокирано: това, което променяш сега, ще се загуби, когато затвориш приложението. Запази копие веднага."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Мястото свърши или запазването е блокирано: това, което променяш сега, ще се загуби, когато затвориш приложението. Запази копие веднага.",
+"Versione di prova": "Тестова версия"
 };

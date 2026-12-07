@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Sí, inicio sesión",
 "No, è la prima volta": "No, es la primera vez",
 "Voglio creare un account": "Quiero crear una cuenta",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "El espacio se ha agotado o el guardado está bloqueado: lo que cambies ahora se perderá al cerrar la app. Guarda una copia ahora mismo."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "El espacio se ha agotado o el guardado está bloqueado: lo que cambies ahora se perderá al cerrar la app. Guarda una copia ahora mismo.",
+"Versione di prova": "Versión de prueba"
 };

@@ -1058,5 +1058,6 @@
 "Sì, accedo": "Tak, loguję się",
 "No, è la prima volta": "Nie, to pierwszy raz",
 "Voglio creare un account": "Chcę założyć konto",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Brakuje miejsca albo zapisywanie jest zablokowane: to, co teraz zmienisz, przepadnie po zamknięciu aplikacji. Zapisz kopię od razu."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Brakuje miejsca albo zapisywanie jest zablokowane: to, co teraz zmienisz, przepadnie po zamknięciu aplikacji. Zapisz kopię od razu.",
+"Versione di prova": "Wersja testowa"
 };

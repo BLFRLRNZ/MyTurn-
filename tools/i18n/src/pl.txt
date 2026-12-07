@@ -919,3 +919,4 @@ Tak, loguję się
 Nie, to pierwszy raz
 Chcę założyć konto
 Brakuje miejsca albo zapisywanie jest zablokowane: to, co teraz zmienisz, przepadnie po zamknięciu aplikacji. Zapisz kopię od razu.
+Wersja testowa

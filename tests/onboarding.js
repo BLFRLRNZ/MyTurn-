@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path'),os=require('os
 const run=async(b,locale,seed,tag,steps)=>{const ctx=await b.newContext({viewport:{width:390,height:844},locale,timezoneId:'Europe/Rome'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.clock.install({time:new Date('2026-11-10T12:00:00+01:00')});
   if(seed)await p.addInitScript(s=>{if(!localStorage.getItem('myturn-v1'))localStorage.setItem('myturn-v1',s);},seed);
-  await p.goto('file://'+ROOT+'/index.html');await p.waitForTimeout(600);
+  await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(600);
   console.log(tag,'open:',await p.evaluate(()=>document.getElementById('ob').open),'|',await p.textContent('#obTitle'),'|',await p.textContent('#obSub'));
   await steps(p);console.log(tag,'errors',errs);await ctx.close();};
 (async()=>{const b=await chromium.launch();

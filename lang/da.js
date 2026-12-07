@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Ja, jeg logger ind",
 "No, è la prima volta": "Nej, det er første gang",
 "Voglio creare un account": "Jeg vil oprette en konto",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Der er ikke mere plads, eller lagring er blokeret: det, du ændrer nu, går tabt, når du lukker appen. Gem en kopi med det samme."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Der er ikke mere plads, eller lagring er blokeret: det, du ændrer nu, går tabt, når du lukker appen. Gem en kopi med det samme.",
+"Versione di prova": "Testversion"
 };

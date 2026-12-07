@@ -1032,5 +1032,6 @@
 "Sì, accedo": "Da, mă conectez",
 "No, è la prima volta": "Nu, e prima dată",
 "Voglio creare un account": "Vreau să creez un cont",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Spațiul s-a terminat sau salvarea este blocată: ce modifici acum se pierde când închizi aplicația. Salvează imediat o copie."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Spațiul s-a terminat sau salvarea este blocată: ce modifici acum se pierde când închizi aplicația. Salvează imediat o copie.",
+"Versione di prova": "Versiune de test"
 };

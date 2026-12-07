@@ -919,3 +919,4 @@ Ja, jag loggar in
 Nej, det är första gången
 Jag vill skapa ett konto
 Utrymmet är slut eller så är sparandet blockerat: det du ändrar nu går förlorat när du stänger appen. Spara en kopia direkt.
+Testversion

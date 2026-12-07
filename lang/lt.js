@@ -1058,5 +1058,6 @@
 "Sì, accedo": "Taip, prisijungiu",
 "No, è la prima volta": "Ne, tai pirmas kartas",
 "Voglio creare un account": "Noriu susikurti paskyrą",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Vieta baigėsi arba išsaugojimas užblokuotas: tai, ką dabar pakeisi, dings uždarius programėlę. Iškart išsaugok kopiją."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Vieta baigėsi arba išsaugojimas užblokuotas: tai, ką dabar pakeisi, dings uždarius programėlę. Iškart išsaugok kopiją.",
+"Versione di prova": "Bandomoji versija"
 };

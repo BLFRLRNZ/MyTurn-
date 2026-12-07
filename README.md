@@ -103,7 +103,13 @@ La pagina dichiara al browser cosa può caricare: solo i file di MyTurn e il ser
 - `vendor/`: librerie servite dal sito stesso (pdf.js per i PDF, Tesseract.js per le foto del foglio dei turni, scaricato dal workflow `.github/workflows/vendor.yml`).
 - `version.json`: l'ultima versione pubblicata.
 - `supabase/`: tabelle e funzioni del server per account e promemoria.
-- `tests/`: le prove automatiche.
+- `tests/`: le prove automatiche (`node tests/run-all.js`). Su GitHub girano da sole a ogni pubblicazione.
+- `_config.yml`: dice a GitHub Pages cosa non pubblicare; sul sito va solo l'app.
+- `beta/`: la versione di prova, scritta dal workflow quando si pubblica il ramo `beta` (non si modifica a mano).
+
+## Versione di prova
+
+All'indirizzo `https://blfrlrnz.github.io/MyTurn-/beta/` c'è una copia dell'app per provare le novità prima di pubblicarle a tutti. Si riconosce dall'etichetta "Versione di prova" in basso e dal nome "MyTurn Prova"; tiene i suoi dati separati da quelli veri, quindi si può installare accanto all'altra. Si aggiorna pubblicando il ramo `beta` (`git push origin HEAD:beta`): GitHub lancia le prove e, se passano, la mette online.
 
 ## Pubblicare un aggiornamento
 

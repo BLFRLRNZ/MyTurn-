@@ -1,0 +1,21 @@
+badge before: true
+badge after opening menu: false
+hint: Pomeriggio + Reparto A. Ogni giorno che tocchi riceve turno ed etichetta insieme.
+12: {"k":"w","s":"14:00","ot":0,"n":"","l":["la"]}
+03 add: ["la"]
+03 toggle off: null
+empty day toast: Le etichette vanno sui giorni con un turno: scegli anche un turno.
+18 autosaved riposo: {"k":"r","n":""}
+18 after esc: {"k":"w","s":"07:30","ot":0,"n":"prova nota","l":["lb"]}
+25 untouched: null
+ferie saved w/o button: 26
+rate saved on close: 11
+tl closed true pr open true
+preset renamed live: Alba
+06:00
+presets: Alba,Notte,Corto | toast Turno rapido «Pomeriggio» eliminato.
+after undo: Alba,Pomeriggio,Notte,Corto
+label del toast: Etichetta «Reparto A» eliminata da 1 giorno. | 12 l: null
+undo -> labels Reparto A,Reparto B 12 l: ["la"]
+lchips: Reparto A | Reparto B | Pressa 3
+badge after reload: false [ '<ora>', null, <ora>, 11 ]

@@ -1,0 +1,29 @@
+m tour present true
+  {"h":"Welcome to MyTurn","c":"1 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Quick shifts","c":"2 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"The calendar","c":"3 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Next shift","c":"4 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Month summary","c":"5 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Calendar and Year","c":"6 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Tools","c":"7 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Settings","c":"8 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"All set","c":"9 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+m seen flag 1 locked false
+m tour after reload false
+m replay true
+m after esc false
+d tour present true
+  {"h":"Welcome to MyTurn","c":"1 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Quick shifts","c":"2 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"The calendar","c":"3 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Next shift","c":"4 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Month summary","c":"5 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Calendar and Year","c":"6 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Tools","c":"7 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"Settings","c":"8 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+  {"h":"All set","c":"9 of 9","hole":[…],"bub":[…],"inView":true,"overlap":false}
+d seen flag 1 locked false
+d tour after reload false
+d replay true
+d after esc false
+errors []

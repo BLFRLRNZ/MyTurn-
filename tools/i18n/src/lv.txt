@@ -919,3 +919,4 @@ Jā, piesakos
 Nē, šī ir pirmā reize
 Vēlos izveidot kontu
 Vieta ir beigusies vai saglabāšana ir bloķēta: tas, ko tagad mainīsi, pazudīs, aizverot lietotni. Uzreiz saglabā kopiju.
+Testa versija

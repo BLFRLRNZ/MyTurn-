@@ -1004,5 +1004,6 @@
 "Sì, accedo": "Ja, ik log in",
 "No, è la prima volta": "Nee, dit is de eerste keer",
 "Voglio creare un account": "Ik wil een account maken",
-"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "De opslag is vol of opslaan is geblokkeerd: wat je nu wijzigt, gaat verloren als je de app sluit. Bewaar meteen een kopie."
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "De opslag is vol of opslaan is geblokkeerd: wat je nu wijzigt, gaat verloren als je de app sluit. Bewaar meteen een kopie.",
+"Versione di prova": "Testversie"
 };
