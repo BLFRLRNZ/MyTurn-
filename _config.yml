@@ -3,6 +3,8 @@
 # manifest.webmanifest, le icone e, quando ci sarà, la versione di prova in beta/).
 # Una cartella o un file nuovo che non fa parte dell'app va aggiunto a questo elenco
 # (lo controlla tests/site-files.js, che costruisce il sito come fa GitHub).
+# niente tema: senza questa riga GitHub aggiunge al sito il foglio di stile del suo tema (assets/css/style.css)
+theme: null
 exclude:
   - tests
   - tools

@@ -26,7 +26,9 @@ ok(!changed.length,'e sono identici a quelli del progetto (Jekyll non li ha tocc
 const parts=JSON.parse(fs.readFileSync(path.join(ROOT,'tools/parts.json'),'utf8'));
 const TOP=new Set(['index.html','app.js',...parts,'team.js','countries.js','sw.js','version.json','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png',
   'lang','fonts','vendor','beta','privacy.html','termini.html','legal.css','legal.js']);
-const extra=[...new Set(built.map(f=>f.split('/')[0]))].filter(t=>!TOP.has(t));
+// (GitHub, se nella configurazione resta un tema, aggiunge il suo foglio di stile: quello solo si tollera)
+const theme=built.filter(f=>f==='assets/css/style.css');if(theme.length)console.log('     nota: il sito contiene '+theme[0]+' (foglio di stile del tema di GitHub)');
+const extra=[...new Set(built.filter(f=>!theme.includes(f)).map(f=>f.split('/')[0]))].filter(t=>!TOP.has(t));
 ok(!extra.length,'in cima al sito non c\'è altro'+(extra.length?' — da aggiungere a "exclude" in _config.yml: '+extra.join(', '):''));
 const stray=built.filter(f=>/\.(md|sql|py|sh|rb|swift|java|kt|gradle|ts)$/.test(f)&&!f.startsWith('vendor/')&&!f.startsWith('beta/vendor/'));
 ok(!stray.length,'nessun file di lavoro (istruzioni, prove, codice del server o dell\'app nativa)'+(stray.length?' — trovati: '+stray.slice(0,8).join(', '):''));

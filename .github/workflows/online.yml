@@ -3,10 +3,10 @@
 # e in quel caso nessuno riceverebbe la versione nuova. Si può lanciare anche a mano (Actions → Sito online → Run workflow).
 name: Sito online
 
+# (Parte a ogni cambio di stato della pubblicazione: le esecuzioni "skipped" sono gli stati intermedi, è normale.
+#  Con workflow_run sulla pubblicazione di GitHub Pages non parte.)
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  deployment_status:
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ permissions:
 jobs:
   online:
     name: File online
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' 
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
