@@ -43,7 +43,7 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 | `ROADMAP.md` | Roadmap dell'internazionalizzazione, tutta completata (2.0). La roadmap del prodotto (fasi 1–4 contro i concorrenti) è nel documento "MyTurn – Roadmap" su Claude; il progetto della versione aziendale nel documento "MyTurn Business – Progetto" (vedi "MyTurn Business"). |
 | `team.js` | MyTurn Business: sezione Squadra del titolare e del responsabile (persone, inviti, turni della squadra). Si carica solo per chi gestisce un'azienda (vedi "MyTurn Business"). |
 | `package.json`, `capacitor.config.json` | App per gli store con Capacitor 8. `appId` = `app.myturn` (si può cambiare solo prima della prima pubblicazione). |
-| `tools/app/copy-web.js` | Copia in `www/` (ignorata da git) i file che vanno dentro l'app. Il service worker no. |
+| `tools/app/copy-web.js` | Copia in `www/` (ignorata da git) i file che vanno dentro l'app. Il service worker no; dalla pagina toglie la riga `Content-Security-Policy`. |
 | `assets/` | Immagini di partenza per icone e schermata di avvio (le genera `@capacitor/assets` nel workflow). |
 | `ios/`, `android/` | Progetti nativi. **Creati e aggiornati dal workflow** `.github/workflows/app.yml`: prima di modificarli fare `git pull`. |
 | `.github/workflows/vendor.yml` | Scarica Tesseract.js da npm e lo salva in `vendor/tesseract/` con un commit del bot. |
@@ -80,6 +80,14 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 - `checkUpdate` legge `version.json` (ogni 30 minuti, al ritorno nell'app, quando torna la rete) e chiama `reg.update()`. A ogni apertura la pagina manda `check`: se nella copia manca un file di base il service worker la ricompleta.
 - Nelle prove il service worker si accende con `window.__MYTURN_SW=1` (di suo si registra solo su https).
 - **Dopo aver cambiato un file dell'app va rilanciato `node tools/release.js`**: se le impronte in `sw.js` non corrispondono ai file pubblicati, chi ha già l'app non riceve l'aggiornamento (resta alla versione di prima).
+
+### Cosa può caricare la pagina (dalla 2.17.2)
+
+- In testa a `index.html` c'è una riga `<meta http-equiv="Content-Security-Policy">`: script solo da questo sito (più lo script scritto nella pagina, riconosciuto dalla sua impronta `sha256-…`, e WebAssembly per Tesseract), richieste solo a questo sito e a `https://*.supabase.co`, immagini e caratteri anche `data:` e `blob:`, worker anche `blob:` (Tesseract), niente riquadri di altri siti. Gli stili scritti nella pagina restano permessi (`'unsafe-inline'` solo per gli stili).
+- Conseguenze per chi scrive codice: **niente `onclick="…"` o altri attributi con codice nell'HTML** (si usa `addEventListener` o `el.onclick=`), niente `eval` o `new Function`, niente script, immagini o richieste verso altri siti. Un secondo script scritto nella pagina funziona solo dopo `node tools/release.js`, che ricalcola le impronte.
+- Se cambia lo script in testa alla pagina va rilanciato `node tools/release.js` (lo segnala anche `--check`): con l'impronta vecchia lo script non parte.
+- Nell'app nativa la riga viene tolta da `tools/app/copy-web.js` (i file sono già nel telefono e la pagina parla con Capacitor).
+- Su Safari più vecchio di iOS 16 `'wasm-unsafe-eval'` non è capito: lì la lettura delle foto del foglio dei turni (Tesseract) non parte; il resto funziona.
 
 ### Ore, orari e giorno corrente
 
@@ -277,6 +285,7 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 | `tests/time-and-data.js` | Notti del cambio dell'ora (Italia e New York, anche turno spezzato e reperibilità), giorno che cambia con l'app aperta (anche a Capodanno e nella vista Anno), salvataggio rifiutato dal telefono, dati salvati rovinati con e senza copia precedente e con la sincronizzazione, richiesta di conservare i dati (41 controlli) | sì |
 | `tests/startup.js` | Avvio: codice che non arriva (un solo tentativo in più, poi l'avviso con "Riprova"), codice che resta a metà (avviso dopo 9 secondi), paesi che non arrivano (l'app non parte e il paese salvato non cambia), 320 px scuro (17 controlli) | sì |
 | `tests/offline-update.js` | Service worker e aggiornamenti, con un suo server (`tests/site-server.js`) che serve la versione di adesso e una finta 9.9.9: prima apertura, uso senza rete e con la rete che non risponde, "Aggiorna" dalla barra, passaggio da solo quando l'app viene messa da parte o riaperta, aggiornamento rovinato o a metà (resta la versione di prima), copie di altri siti non toccate, copia che si ricompleta (42 controlli, circa 2 minuti) | no |
+| `tests/security-policy.js` | La riga Content-Security-Policy: l'app parte e carica parti, libreria dei PDF, immagini e server dell'account senza infrangerla; script scritti nella pagina da fuori, codice negli attributi, script di altri siti, `eval` e dati mandati altrove vengono fermati (14 controlli) | sì |
 | `tests/sync.js` | Sincronizzazione tra due dispositivi con un server finto: password, unione, conflitti, cancellazioni, password dimenticata, niente in chiaro sul server | sì |
 
 - Le buste paga di prova sono in `tests/payslip/`. Si rigenerano con `gen.py`, `gen2.py` e `gen3.py`, che usano reportlab e pypdf.
@@ -285,7 +294,7 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 ## Rilascio
 
 1. Scrivere le novità in `version.json` (it, en, fr, de, es, pt): al massimo 160 caratteri per lingua, perché la barra dell'aggiornamento le taglia lì.
-2. `node tools/release.js NUMERO` (per esempio `2.18.0`): mette la versione in `app.js`, `index.html` e `version.json` (con la data di oggi) e riscrive in `sw.js` versione e impronte. Dopo ogni altra modifica ai file dell'app (pagina, codice, parti, lingue, caratteri, `vendor/`) rilanciare `node tools/release.js`.
+2. `node tools/release.js NUMERO` (per esempio `2.18.0`): mette la versione in `app.js`, `index.html` e `version.json` (con la data di oggi), ricalcola l'impronta dello script scritto nella pagina e riscrive in `sw.js` versione e impronte. Dopo ogni altra modifica ai file dell'app (pagina, codice, parti, lingue, caratteri, `vendor/`) rilanciare `node tools/release.js`.
 3. Se cambia qualcosa che l'utente vede, aggiornare il `README.md`.
 4. Lanciare i test che riguardano la modifica e controllare gli screenshot. `node tools/release.js --check` deve dire "tutto a posto".
 5. Fare il commit con un messaggio in italiano che termina con le righe di attribuzione richieste, poi `git push origin main`. I tag non si possono inviare (errore 403): il proprietario li crea da GitHub.
@@ -322,3 +331,4 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 | 2.16 | MyTurn Business in anteprima, solo in italiano: aziende, persone e inviti; turni della squadra per settimana o per mese, turni pronti dell'azienda, Pubblica con notifica, turni dell'azienda nel calendario del dipendente |
 | 2.17 | Il codice esce dalla pagina (`app.js` e quattro parti caricate quando servono); ore scritte come ore:minuti; orari che seguono l'orologio nelle notti del cambio dell'ora; "oggi" che cambia da solo a mezzanotte; avviso se il salvataggio fallisce e copia precedente dei dati; freccia per vedere tutti i turni rapidi; pulsanti alti 44; primo avvio con la domanda "Hai già un account?" e sabato lungo come gli altri giorni |
 | 2.17.1 | L'app si apre dalla copia sul dispositivo (subito, anche con poco segnale o senza rete); aggiornamenti scaricati per intero, controllati file per file e applicati quando non disturbano; la pagina compare tutta insieme, senza salti; `tools/release.js` per preparare i rilasci |
+| 2.17.2 | La pagina dichiara cosa può caricare (Content-Security-Policy): solo file del sito e server dell'account; codice infilato da fuori non parte |

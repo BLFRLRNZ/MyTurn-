@@ -11,13 +11,13 @@
 // l'aggiornamento non arriva a nessuno (lo controlla anche `node tools/release.js --check`).
 
 /* --- scritto da tools/release.js (node tools/release.js): non modificare a mano --- */
-const VERSION = "2.17.1";
-const TAG = "2f2932c8"; // cambia se cambia uno qualunque dei file qui sotto
+const VERSION = "2.17.2";
+const TAG = "c7fe650b"; // cambia se cambia uno qualunque dei file qui sotto
 const LIB = "bc8d26f7"; // cambia se cambia qualcosa in vendor/
 const CORE = ["index.html","app.js","countries.js","guide.js","payslip.js","schedule.js","monthpdf.js","team.js","manifest.webmanifest","icon.svg","icon-192.png","fonts/geist.woff2","fonts/geist-mono.woff2","fonts/pdf-Regular.ttf","fonts/pdf-Bold.ttf"];
 const FILES = {
-  "index.html": "e58a76af75f3a84f",
-  "app.js": "d7900ea3bbff6aa2",
+  "index.html": "0889f27bae01a0fb",
+  "app.js": "b639b2cc3314770d",
   "countries.js": "464bc9c1174ed625",
   "guide.js": "17ac6e3ef5c1c012",
   "payslip.js": "7540d4e5f7faf7e8",

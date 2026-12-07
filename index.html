@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Cosa può caricare la pagina: solo file di questo sito e il server dell'account (Supabase). Gli script scritti nella pagina valgono solo
+     se la loro impronta è qui (la calcola tools/release.js): codice infilato da fuori non parte. Nell'app nativa tools/app/copy-web.js toglie questa riga. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3zmtR3Hr47nZcHwIEntm1IT9CRRhe6bx3iSoVCQBoWM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://*.supabase.co data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <title>MyTurn</title>
 <meta name="description" content="MyTurn: il calendario dei tuoi turni di lavoro. Scegli l'inizio, la fine si calcola da sola.">
 <meta name="theme-color" content="#f1f2f6" media="(prefers-color-scheme: light)">
@@ -1305,7 +1308,7 @@ body:has(>#boot)::before{content:"";position:fixed;left:50%;top:42%;width:76px;h
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" hidden>Annulla</button></div>
 
 <div class="boot" id="boot" role="alert"><p>MyTurn non si è caricata del tutto: la connessione è debole o assente.<span lang="en">MyTurn did not load completely: the connection is weak or missing.</span></p><a href="index.html">Riprova · Try again</a></div>
-<script src="countries.js?v=2.17.1"></script>
-<script src="app.js?v=2.17.1"></script>
+<script src="countries.js?v=2.17.2"></script>
+<script src="app.js?v=2.17.2"></script>
 </body>
 </html>

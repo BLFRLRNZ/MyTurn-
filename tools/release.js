@@ -61,7 +61,22 @@ for (const l of ['it', 'en', 'fr', 'de', 'es', 'pt']) {
   else if (n.length > 160) problems.push('version.json: le novità in ' + l + ' sono lunghe ' + n.length + ' caratteri (al massimo 160)');
 }
 
-// ---------- 2. impronte dei file per il service worker ----------
+// ---------- 2. impronta degli script scritti nella pagina ----------
+// La pagina dichiara cosa può caricare (Content-Security-Policy): gli script scritti dentro index.html partono solo se la
+// loro impronta è nella riga <meta>. Se lo script cambia, l'impronta va riscritta, altrimenti l'app non parte.
+{
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => "'sha256-" + crypto.createHash('sha256').update(m[1]).digest('base64') + "'");
+  const meta = /(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(">)/.exec(html);
+  if (!meta) problems.push('index.html: manca la riga Content-Security-Policy');
+  else if (!inline.length) problems.push('index.html: non trovo lo script scritto nella pagina');
+  else {
+    const csp = meta[2].replace(/script-src [^;]*/, "script-src 'self' " + inline.join(' ') + " 'wasm-unsafe-eval'");
+    write('index.html', html.replace(meta[0], meta[1] + csp + meta[3]), 'impronta dello script scritto nella pagina');
+    if (!CHECK) html = read('index.html');
+  }
+}
+
+// ---------- 3. impronte dei file per il service worker ----------
 // CORE: sempre nella copia sul dispositivo. Le lingue (lang/*.js) ci entrano quando vengono usate.
 const parts = JSON.parse(read('tools/parts.json'));
 const CORE = ['index.html', 'app.js', 'countries.js', ...parts, 'team.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png',

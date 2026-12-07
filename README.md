@@ -83,6 +83,8 @@ I turni restano nel browser del dispositivo che usi (`localStorage`). Il server 
 
 Con **MyTurn Business** i dati dell'azienda (persone, ruoli, turni pubblicati e bozza) stanno sul server senza cifratura: li vede solo chi fa parte dell'azienda, ognuno secondo il suo ruolo.
 
+La pagina dichiara al browser cosa può caricare: solo i file di MyTurn e il server dell'account. Codice infilato da fuori (per esempio dentro una nota o un file importato) non viene eseguito e non può mandare i dati altrove.
+
 ## Usarla
 
 È una pagina statica senza dipendenze da installare: apri `index.html`, oppure pubblicala con GitHub Pages (Settings → Pages → Deploy from a branch → `main`, cartella `/`).

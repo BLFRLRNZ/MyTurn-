@@ -1,12 +1,12 @@
 {
-  "version": "2.17.1",
+  "version": "2.17.2",
   "date": "2026-12-07",
   "notes": {
-    "it": "L'app si apre subito anche con poco segnale o senza rete. Gli aggiornamenti si scaricano per intero prima di arrivare, senza interrompere quello che fai.",
-    "en": "The app opens instantly even with a weak signal or no network. Updates download completely before they arrive, without interrupting what you're doing.",
-    "fr": "L'app s'ouvre tout de suite, même avec peu de réseau ou hors ligne. Les mises à jour se téléchargent en entier avant d'arriver, sans vous interrompre.",
-    "de": "Die App öffnet sich sofort, auch bei schwachem Empfang oder ohne Netz. Updates werden erst vollständig geladen und unterbrechen dich nicht.",
-    "es": "La app se abre al instante, incluso con poca cobertura o sin red. Las actualizaciones se descargan enteras antes de llegar, sin interrumpirte.",
-    "pt": "A app abre de imediato, mesmo com pouco sinal ou sem rede. As atualizações são descarregadas por inteiro antes de chegarem, sem o interromper."
+    "it": "Una protezione in più: l'app carica solo i suoi file e parla solo con il server dell'account. Nessun cambiamento in quello che vedi.",
+    "en": "One more layer of protection: the app loads only its own files and talks only to the account server. Nothing changes in what you see.",
+    "fr": "Une protection de plus : l'app ne charge que ses propres fichiers et ne parle qu'au serveur du compte. Rien ne change dans ce que vous voyez.",
+    "de": "Ein zusätzlicher Schutz: Die App lädt nur ihre eigenen Dateien und spricht nur mit dem Konto-Server. An dem, was du siehst, ändert sich nichts.",
+    "es": "Una protección más: la app solo carga sus propios archivos y solo habla con el servidor de la cuenta. No cambia nada de lo que ves.",
+    "pt": "Mais uma proteção: a app só carrega os seus próprios ficheiros e só fala com o servidor da conta. Nada muda naquilo que vê."
   }
 }
