@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths:
       - index.html
-      - countries.js
+      - '*.js'
       - version.json
       - lang/**
       - fonts/**

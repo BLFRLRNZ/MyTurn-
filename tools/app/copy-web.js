@@ -2,7 +2,8 @@
 // Uso: node tools/app/copy-web.js   (dalla cartella principale del progetto)
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..'),OUT=path.join(ROOT,'www');
-const FILES=['index.html','team.js','countries.js','version.json','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png'];
+// app.js e le parti caricate quando servono (tools/parts.json) vanno copiate insieme alla pagina
+const FILES=['index.html','app.js',...require('../parts.json'),'team.js','countries.js','version.json','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png'];
 const DIRS=['lang','fonts','vendor'];
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 for(const f of FILES)fs.copyFileSync(path.join(ROOT,f),path.join(OUT,f));

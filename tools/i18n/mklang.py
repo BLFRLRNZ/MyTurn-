@@ -5,7 +5,8 @@ SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'src')
 lang,name=sys.argv[1],sys.argv[2]
 J=lambda code:json.loads(subprocess.check_output(['node','-e',code]))
 keys=json.loads(subprocess.check_output(['node','-e','global.window={};require(process.argv[1]);console.log(JSON.stringify(Object.keys(window.MYTURN_I18N.en)))',os.path.join(ROOT,'lang','en.js')]))
-html=open(os.path.join(ROOT,'index.html'),encoding='utf-8').read()
+# il codice dell'app: app.js, le parti caricate quando servono (parts.json) e team.js
+html='\n'.join(open(os.path.join(ROOT,f),encoding='utf-8').read() for f in ['app.js']+json.load(open(os.path.join(ROOT,'tools','parts.json')))+['team.js'])
 pairs=dict((o,n) for n,o in re.findall(r'tn\([^,]*,"([^"]*)","([^"]*)"',html))  # other -> one
 vals=[l.rstrip('\n') for l in open(os.path.join(SRC,lang+'.txt'),encoding='utf-8')]
 while vals and not vals[-1]:vals.pop()
