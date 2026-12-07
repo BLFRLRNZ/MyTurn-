@@ -1,0 +1,12 @@
+{
+  "version": "2.17.3",
+  "date": "2026-12-07",
+  "notes": {
+    "it": "Dietro le quinte: prove automatiche a ogni pubblicazione e una versione di prova separata per provare le novità. Nessun cambiamento in quello che vedi.",
+    "en": "Behind the scenes: automatic tests on every release and a separate test version to try new things first. Nothing changes in what you see.",
+    "fr": "En coulisses : tests automatiques à chaque publication et version d'essai séparée pour tester les nouveautés. Rien ne change dans ce que vous voyez.",
+    "de": "Hinter den Kulissen: automatische Tests bei jeder Veröffentlichung und eine getrennte Testversion für Neues. Für dich ändert sich nichts.",
+    "es": "Entre bastidores: pruebas automáticas en cada publicación y una versión de prueba separada para las novedades. No cambia nada de lo que ves.",
+    "pt": "Nos bastidores: testes automáticos em cada publicação e uma versão de teste separada para as novidades. Nada muda naquilo que vê."
+  }
+}
