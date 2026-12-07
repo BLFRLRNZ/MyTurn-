@@ -17,6 +17,7 @@ on:
       - 'android/**'
       - 's54/**'
       - 'beta/**'
+      - '**.md'
   workflow_dispatch:
 
 concurrency:
