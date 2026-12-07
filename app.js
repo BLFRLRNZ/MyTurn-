@@ -145,9 +145,31 @@ function normBp(o){const r={};if(!o||typeof o!=="object")return r;
     if(Object.keys(e).length){if(v.src==="pdf")e.src="pdf";r[k]=e;}}
   return r;}
 const S={days:{},settings:normSettings(),oc:{},j2:{},bp:{}};
-const LS="myturn-v1";
-try{const raw=JSON.parse(localStorage.getItem(LS)||"null");if(raw){S.days=normDays(raw.days);S.settings=normSettings(raw.settings);S.oc=normOc(raw.oc);S.j2=normJ2(raw.j2);S.bp=normBp(raw.bp);}}catch(e){}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}try{wgSync();alSync();}catch(e){}}
+const LS="myturn-v1",LS_PREV="myturn-prev",LS_BAD="myturn-bad";
+/* Lettura dei dati salvati. Se il testo salvato non si legge più, si riparte dalla copia dell'ultima apertura riuscita
+   (myturn-prev) e il testo rovinato resta da parte (myturn-bad): niente si perde senza dirlo. loadNote dice com'è andata:
+   "prev" = ripresa la copia precedente, "lost" = non c'era niente da riprendere. Il messaggio parte dopo l'avvio (loadTell). */
+let loadNote="";
+(()=>{const read=x=>{const raw=JSON.parse(x);if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("shape");
+    S.days=normDays(raw.days);S.settings=normSettings(raw.settings);S.oc=normOc(raw.oc);S.j2=normJ2(raw.j2);S.bp=normBp(raw.bp);};
+  let txt=null;try{txt=localStorage.getItem(LS);}catch(e){}
+  if(!txt)return;
+  try{read(txt);try{if(localStorage.getItem(LS_PREV)!==txt)localStorage.setItem(LS_PREV,txt);}catch(e){}}
+  catch(e){let prev=null;try{localStorage.setItem(LS_BAD,txt.slice(0,2e6));prev=localStorage.getItem(LS_PREV);}catch(e2){}
+    loadNote="lost";if(prev){try{read(prev);loadNote="prev";try{localStorage.setItem(LS,prev);}catch(e2){}}catch(e2){}}}})();
+/* Salvataggio. Se il telefono lo rifiuta (spazio finito, salvataggio bloccato) lo si dice subito: avviso in alto finché
+   non torna a funzionare (saveWarn) e riga in fondo alla pagina. saveBad resta vero finché un salvataggio non riesce. */
+let saveBad=false;
+function saveLocal(){let ok=true;try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){ok=false;}
+  if(ok===saveBad){saveBad=!ok;try{saveWarn();}catch(e){}}
+  if(ok)keepData();
+  try{wgSync();alSync();}catch(e){}}
+/* chiede al telefono di non cancellare i dati dell'app quando ha poco spazio (una volta, quando c'è qualcosa da tenere).
+   Firefox lo chiederebbe con una finestra: lì si lascia stare. Nell'app nativa non serve. */
+let keepAsked=false;
+function keepData(){if(keepAsked||NATIVE)return;keepAsked=true;
+  try{const st=navigator.storage;if(!st||!st.persist||!st.persisted||/firefox|fxios/i.test(navigator.userAgent))return;
+    st.persisted().then(p=>{if(!p)return st.persist();}).catch(()=>{});}catch(e){}}
 
 const now0=new Date();
 let view=new Date(now0.getFullYear(),now0.getMonth(),1);
@@ -159,18 +181,23 @@ function baseHours(k,e){return e&&e.d?e.d:stdHours(k);}
 const permH=(k,e)=>e&&e.h?e.h:stdHours(k);
 /* un turno è fatto di una o due fasce; le ore extra si aggiungono all'ultima */
 function splitHours(k,e){const std=stdHours(k),d1=e.d||std/2;return[d1,e.d2||Math.max(0.5,std-d1)];}
+/* Gli orari seguono l'orologio: wall(d,m) è la mezzanotte del giorno d più m minuti "da orologio". Nelle due notti
+   all'anno in cui cambia l'ora un turno 22–06 finisce comunque alle 06:00 e conta le ore scritte (non 7 o 9).
+   Per questo ogni fascia porta anche m (minuti dalla mezzanotte del giorno del turno) e h (ore): durata, ore notturne,
+   domeniche e festivi si calcolano su quelli, non sulla differenza tra due istanti. */
+const wall=(d,m)=>{const f=Math.floor(m);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,f,0,Math.round((m-f)*6e4));};
 function parts(k,e){const d=dateOf(k),split=okT(e.s2),ot=e.ot||0;
   let d1,d2=0;if(split){[d1,d2]=splitHours(k,e);d2=Math.max(0.5,d2+ot);}else d1=Math.max(0.5,baseHours(k,e)+ot);
-  const a=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,toMin(e.s)),ae=new Date(+a+d1*36e5),segs=[{start:a,end:ae}];
-  if(split){let b=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,toMin(e.s2));if(b<ae)b=new Date(+b+864e5);segs.push({start:b,end:new Date(+b+d2*36e5)});}
+  const m1=toMin(e.s),segs=[{start:wall(d,m1),end:wall(d,m1+d1*60),m:m1,h:d1}];
+  if(split){let m2=toMin(e.s2);if(m2<m1+d1*60)m2+=1440;segs.push({start:wall(d,m2),end:wall(d,m2+d2*60),m:m2,h:d2});}
   return segs;}
 function info(k,e){ // work entries only
-  const segs=parts(k,e),start=segs[0].start,end=segs[segs.length-1].end;let dur=0,night=0,sunH=0,holH=0;
-  segs.forEach(g=>{dur+=(g.end-g.start)/36e5;
-    for(let t=new Date(g.start.getFullYear(),g.start.getMonth(),g.start.getDate());t<g.end;t=addDays(t,1)){
-      const a=Math.max(+t,+g.start),b=Math.min(+addDays(t,1),+g.end);if(b<=a)continue;const h=(b-a)/36e5,kk=keyOf(t);
-      if(holiday(kk))holH+=h;else if(t.getDay()===0)sunH+=h;
-      night+=(Math.max(0,Math.min(b,+t+(24+RULES.nightTo)*36e5)-Math.max(a,+t+RULES.nightFrom*36e5))+Math.max(0,Math.min(b,+t+RULES.nightTo*36e5)-Math.max(a,+t)))/36e5;}});
+  const segs=parts(k,e),start=segs[0].start,end=segs[segs.length-1].end,d0=dateOf(k);let dur=0,night=0,sunH=0,holH=0;
+  segs.forEach(g=>{dur+=g.h;const A=g.m,B=g.m+g.h*60;
+    for(let j=Math.floor(A/1440);j*1440<B;j++){const base=j*1440,a=Math.max(base,A),b=Math.min(base+1440,B);if(b<=a)continue;
+      const t=addDays(d0,j),h=(b-a)/60;
+      if(holiday(keyOf(t)))holH+=h;else if(t.getDay()===0)sunH+=h;
+      night+=(Math.max(0,Math.min(b,base+(24+RULES.nightTo)*60)-Math.max(a,base+RULES.nightFrom*60))+Math.max(0,Math.min(b,base+RULES.nightTo*60)-Math.max(a,base)))/60;}});
   return{start,end,dur,night,sunH,holH,segs,split:segs.length>1,plus:keyOf(end)!==k?1:0};
 }
 const hs=d=>d.getMinutes()?hm(d):pad(d.getHours());
@@ -182,7 +209,7 @@ const j2Name=()=>S.settings.j2.n||t("Secondo lavoro");
 const mainP=()=>Math.max(0,S.settings.presets.findIndex(p=>p.j!==2));
 function j2Entry(k){const x=S.j2[k];return x?{k:"w",s:x.s,d:x.d,ot:0,n:x.n||""}:null;}
 function j2List(){return J2on()?Object.keys(S.j2).sort().map(k=>Object.assign({k,j:2,s:S.j2[k].s},info(k,j2Entry(k)))):[];}
-function ocRange(k){const o=S.oc[k],d=dateOf(k),a=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,toMin(o.s));return{start:a,end:new Date(+a+o.d*36e5)};}
+function ocRange(k){const o=S.oc[k],d=dateOf(k),m=toMin(o.s);return{start:wall(d,m),end:wall(d,m+o.d*60)};}
 const ocTxt=k=>{const r=ocRange(k);return hm(r.start)+"–"+hm(r.end);};
 function ocMonth(pre){const o={n:0,x:0};for(const k in S.oc)if(k.startsWith(pre)){o.n++;o.x+=S.oc[k].x||0;}return o;}
 const CO_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V5h6v2M4 8h16v11H4zM4 13h16"/></svg>';
@@ -272,7 +299,15 @@ function restFlags(list){const f={};for(let i=1;i<list.length;i++){const gap=(li
 /* ---------- salvataggio sul dispositivo ---------- */
 function mark(){saveLocal();try{remSync();}catch(e){}try{syNote();}catch(e){}}
 const monthId=k=>"m-"+k.slice(0,7);
-function setStatus(){$("status").textContent=t("I turni sono salvati su questo dispositivo.");}
+function setStatus(){$("status").textContent=saveBad?t("Attenzione: adesso i turni non vengono salvati su questo dispositivo."):t("I turni sono salvati su questo dispositivo.");}
+function saveWarn(){setStatus();$("svBar").hidden=!saveBad;
+  if(saveBad&&document.querySelector("dialog[open]"))toast(t("Non riesco a salvare su questo dispositivo."));}
+$("svCopy").onclick=()=>$("bakBtn").click();
+/* dopo l'avvio: dice se i dati salvati erano rovinati */
+function loadTell(){if(!loadNote)return;const n=loadNote;loadNote="";
+  $("ldMsg").textContent=n==="prev"?t("I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato."):t("I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia dagli Strumenti.");
+  $("ldBar").hidden=false;}
+$("ldOk").onclick=()=>{$("ldBar").hidden=true;};
 
 /* ---------- edits with undo ---------- */
 const STO=n=>n==="oc"?S.oc:n==="j2"?S.j2:S.days;
@@ -1310,6 +1345,10 @@ coRow();if(BIZ&&AU)setTimeout(coLoad,1500);else if(AU)setTimeout(coFind,4000);
 const SY_K="myturn-sync",SYB_K="myturn-syncbase",SYD_K="myturn-syncdirty",SY_ITER=600000;
 let SY=null,SYB={},SYD={},syLost=false;
 try{SY=JSON.parse(localStorage.getItem(SY_K)||"null");SYB=JSON.parse(localStorage.getItem(SYB_K)||"{}")||{};SYD=JSON.parse(localStorage.getItem(SYD_K)||"{}")||{};}catch(e){SY=null;SYB={};SYD={};}
+/* i dati erano rovinati e si è ripresa una copia più vecchia: come per un dispositivo che si aggiunge, si riscarica tutto
+   e nei conflitti vince quello che è già sincronizzato (altrimenti i giorni tornati indietro passerebbero per modifiche nuove) */
+const syRejoin=()=>{if(!SY)return;SY.cur=0;SYB={};SYD={};const it=syItems();for(const id in it)SYD[id]={t:0,h:syHash(it[id])};sySave();};
+if(loadNote)try{syRejoin();}catch(e){}
 function sySave(){try{if(SY)localStorage.setItem(SY_K,JSON.stringify(SY));else localStorage.removeItem(SY_K);localStorage.setItem(SYB_K,JSON.stringify(SYB));localStorage.setItem(SYD_K,JSON.stringify(SYD));}catch(e){}}
 const syOn=()=>!!(SB_ON()&&SY&&AU&&SY.uid===AU.user.id);
 function syB64(u){u=new Uint8Array(u);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
@@ -1839,7 +1878,18 @@ window.myturnDebug={coLoad,coOpenTeam,coPull,coFind,coNew:()=>coNew,CO:()=>CO,BI
 applyTheme(getTheme());
 applyCountry();
 (async()=>{await loadLang(LANG);if(LANG!=="it"&&!I18N[LANG])LANG="it";setLoc();relabelPresets();setNames();translateDom();
-  setStatus();render();bkRender();if(!S.settings.setup)obStart();})();
-setInterval(()=>renderNext(workList()),30000);
+  setStatus();render();bkRender();if(!S.settings.setup)obStart();loadTell();})();
+/* Il giorno cambia mentre l'app resta aperta (sul telefono resta in memoria anche per giorni): si ridisegna tutto,
+   e se si stava guardando il mese (o l'anno) di ieri e intanto è cambiato si passa a quello nuovo. */
+let dayShown=todayK();
+function dayTick(){const k=todayK();if(k===dayShown)return false;const old=dateOf(dayShown),now=dateOf(k);dayShown=k;
+  if(!document.querySelector("dialog[open]")){
+    if(view.getFullYear()===old.getFullYear()&&view.getMonth()===old.getMonth())view=new Date(now.getFullYear(),now.getMonth(),1);
+    if(yv===old.getFullYear())yv=now.getFullYear();}
+  try{if(mode==="yr")renderYear();else render();}catch(e){}return true;}
+const clockTick=()=>{if(!dayTick())renderNext(workList());};
+setInterval(clockTick,30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")clockTick();});
+window.addEventListener("pageshow",clockTick);window.addEventListener("focus",clockTick);
 if(!NATIVE&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();

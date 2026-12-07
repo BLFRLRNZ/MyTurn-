@@ -566,6 +566,9 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 .update button{border:0;border-radius:11px;padding:8px 13px;min-height:38px;font-weight:600}
 .update .go{background:var(--on-ink);color:var(--ink)}
 .update .later{background:transparent;color:inherit;opacity:.8}
+/* avvisi sui dati (salvataggio che non riesce, dati rovinati): come la barra degli aggiornamenti, ma restano finché serve */
+.update.warn{background:var(--warn-bg,#7a2e0b);color:#fff;z-index:61}.update.warn .go{background:#fff;color:#7a2e0b}.update.warn span{opacity:.92}
+#upBar:not([hidden])~.update.warn,#svBar:not([hidden])~#ldBar{top:calc(96px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
 .uprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between}
 .uprow span{color:var(--muted);font-size:13.5px;flex:1 1 180px}
 @media(prefers-reduced-motion:no-preference){.update:not([hidden]){animation:drop .3s cubic-bezier(.2,.9,.3,1)}@keyframes drop{from{transform:translate(-50%,-16px);opacity:0}}}
@@ -1258,6 +1261,8 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 
 <div class="update" id="upBar" role="status" hidden><div><b id="upTitle"></b><span id="upNotes"></span></div><div class="acts"><button type="button" class="later" id="upLater">Più tardi</button><button type="button" class="go" id="upGo">Aggiorna</button></div></div>
 
+<div class="update warn" id="svBar" role="alert" hidden><div><b>Non riesco a salvare su questo dispositivo.</b><span>Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva una copia per non perdere niente.</span></div><div class="acts"><button type="button" class="go" id="svCopy">Salva una copia dei turni</button></div></div>
+<div class="update warn" id="ldBar" role="alert" hidden><div><span id="ldMsg"></span></div><div class="acts"><button type="button" class="go" id="ldOk">Chiudi</button></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" hidden>Annulla</button></div>
 
 <script src="countries.js"></script>
