@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Ποιανού είναι οι βάρδιες;",
 "Cosa vuol dire ogni sigla": "Τι σημαίνει κάθε συντομογραφία",
 "Sostituisci i giorni già compilati": "Αντικατάσταση ημερών που είναι ήδη συμπληρωμένες",
-"Anteprima": "Προεπισκόπηση"
+"Anteprima": "Προεπισκόπηση",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Προσοχή: αυτή τη στιγμή οι βάρδιες δεν αποθηκεύονται σε αυτή τη συσκευή.",
+"Non riesco a salvare su questo dispositivo.": "Δεν μπορώ να αποθηκεύσω σε αυτή τη συσκευή.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Τα δεδομένα που ήταν αποθηκευμένα σε αυτή τη συσκευή ήταν κατεστραμμένα. Επανέφερα το αντίγραφο από το τελευταίο άνοιγμα: έλεγξε τις τελευταίες μέρες που είχες αλλάξει.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Τα δεδομένα που ήταν αποθηκευμένα σε αυτή τη συσκευή ήταν κατεστραμμένα και δεν υπήρχε αντίγραφο για επαναφορά. Με λογαριασμό επιστρέφουν μόνα τους στον επόμενο συγχρονισμό· διαφορετικά φόρτωσε ένα αντίγραφο από την ενότητα {x}.",
+"Mostra tutti i pulsanti": "Εμφάνιση όλων των κουμπιών",
+"Mostra i pulsanti su una riga": "Εμφάνιση των κουμπιών σε μία γραμμή",
+"Spezzato: {r}, {x} in tutto.": "Σπαστή: {r}, συνολικά {x}.",
+"Dura {x}.": "Διαρκεί {x}.",
+"Sì, accedo": "Ναι, συνδέομαι",
+"No, è la prima volta": "Όχι, είναι η πρώτη φορά",
+"Voglio creare un account": "Θέλω να δημιουργήσω λογαριασμό",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Ο χώρος τελείωσε ή η αποθήκευση είναι μπλοκαρισμένη: ό,τι αλλάξεις τώρα θα χαθεί όταν κλείσεις την εφαρμογή. Αποθήκευσε αμέσως ένα αντίγραφο."
 };

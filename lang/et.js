@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Kelle vahetused need on?",
 "Cosa vuol dire ogni sigla": "Mida iga lühend tähendab",
 "Sostituisci i giorni già compilati": "Asenda juba täidetud päevad",
-"Anteprima": "Eelvaade"
+"Anteprima": "Eelvaade",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Tähelepanu: praegu ei salvestata vahetusi sellesse seadmesse.",
+"Non riesco a salvare su questo dispositivo.": "Ma ei saa sellesse seadmesse salvestada.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Sellesse seadmesse salvestatud andmed olid rikutud. Taastasin viimase avamise koopia: kontrolli päevi, mida viimati muutsid.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Sellesse seadmesse salvestatud andmed olid rikutud ja taastamiseks polnud koopiat. Kontoga tulevad need järgmisel sünkroonimisel ise tagasi; muidu laadi koopia jaotisest {x}.",
+"Mostra tutti i pulsanti": "Näita kõiki nuppe",
+"Mostra i pulsanti su una riga": "Näita nuppe ühel real",
+"Spezzato: {r}, {x} in tutto.": "Poolitatud: {r}, kokku {x}.",
+"Dura {x}.": "Kestab {x}.",
+"Sì, accedo": "Jah, login sisse",
+"No, è la prima volta": "Ei, see on esimene kord",
+"Voglio creare un account": "Soovin luua konto",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Ruum on otsas või salvestamine on blokeeritud: see, mida praegu muudad, läheb rakenduse sulgemisel kaotsi. Salvesta kohe koopia."
 };

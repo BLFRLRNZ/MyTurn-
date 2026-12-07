@@ -907,3 +907,15 @@ Ale cui sunt turele?
 Ce înseamnă fiecare prescurtare
 Înlocuiește zilele deja completate
 Previzualizare
+Atenție: acum turele nu se salvează pe acest dispozitiv.
+Nu pot salva pe acest dispozitiv.
+Datele salvate pe acest dispozitiv erau deteriorate. Am reluat copia de la ultima deschidere: verifică ultimele zile modificate.
+Datele salvate pe acest dispozitiv erau deteriorate și nu exista nicio copie de reluat. Cu un cont, revin singure la următoarea sincronizare; altfel, încarcă o copie din {x}.
+Arată toate butoanele
+Arată butoanele pe un singur rând
+Fracționată: {r}, {x} în total.
+Durează {x}.
+Da, mă conectez
+Nu, e prima dată
+Vreau să creez un cont
+Spațiul s-a terminat sau salvarea este blocată: ce modifici acum se pierde când închizi aplicația. Salvează imediat o copie.

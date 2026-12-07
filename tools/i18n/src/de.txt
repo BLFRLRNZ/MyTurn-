@@ -907,3 +907,15 @@ Wessen Schichten sind das?
 Was jedes Kürzel bedeutet
 Bereits ausgefüllte Tage ersetzen
 Vorschau
+Achtung: Im Moment werden deine Schichten auf diesem Gerät nicht gespeichert.
+Auf diesem Gerät kann ich nicht speichern.
+Die auf diesem Gerät gespeicherten Daten waren beschädigt. Ich habe die Kopie vom letzten Öffnen wiederhergestellt: Prüfe die Tage, die du zuletzt geändert hattest.
+Die auf diesem Gerät gespeicherten Daten waren beschädigt und es gab keine Kopie zum Wiederherstellen. Mit einem Konto kommen sie bei der nächsten Synchronisierung von selbst zurück; sonst lade eine Kopie über {x}.
+Alle Schaltflächen anzeigen
+Schaltflächen in einer Zeile anzeigen
+Geteilt: {r}, insgesamt {x}.
+Dauert {x}.
+Ja, ich melde mich an
+Nein, ich bin zum ersten Mal hier
+Ich möchte ein Konto erstellen
+Der Speicher ist voll oder das Speichern ist blockiert: Was du jetzt änderst, geht beim Schließen der App verloren. Speichere sofort eine Kopie.

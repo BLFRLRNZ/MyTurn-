@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "¿De quién son los turnos?",
 "Cosa vuol dire ogni sigla": "Qué significa cada sigla",
 "Sostituisci i giorni già compilati": "Sustituir los días ya rellenos",
-"Anteprima": "Vista previa"
+"Anteprima": "Vista previa",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Atención: ahora mismo los turnos no se están guardando en este dispositivo.",
+"Non riesco a salvare su questo dispositivo.": "No puedo guardar en este dispositivo.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Los datos guardados en este dispositivo estaban dañados. He recuperado la copia de la última vez que se abrió la app: revisa los últimos días que habías cambiado.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Los datos guardados en este dispositivo estaban dañados y no había ninguna copia que recuperar. Con la cuenta vuelven solos en la próxima sincronización; si no, carga una copia desde {x}.",
+"Mostra tutti i pulsanti": "Mostrar todos los botones",
+"Mostra i pulsanti su una riga": "Mostrar los botones en una fila",
+"Spezzato: {r}, {x} in tutto.": "Partido: {r}, {x} en total.",
+"Dura {x}.": "Dura {x}.",
+"Sì, accedo": "Sí, inicio sesión",
+"No, è la prima volta": "No, es la primera vez",
+"Voglio creare un account": "Quiero crear una cuenta",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "El espacio se ha agotado o el guardado está bloqueado: lo que cambies ahora se perderá al cerrar la app. Guarda una copia ahora mismo."
 };

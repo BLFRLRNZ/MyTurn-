@@ -908,5 +908,17 @@
 "Di chi sono i turni?": "Whose shifts are these?",
 "Cosa vuol dire ogni sigla": "What each code means",
 "Sostituisci i giorni già compilati": "Replace days already filled in",
-"Anteprima": "Preview"
+"Anteprima": "Preview",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Warning: right now your shifts are not being saved on this device.",
+"Non riesco a salvare su questo dispositivo.": "I can't save on this device.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "The data saved on this device was damaged. I've gone back to the copy from the last time the app opened: check the last days you changed.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "The data saved on this device was damaged and there was no copy to go back to. With an account it comes back by itself at the next sync; otherwise load a copy from {x}.",
+"Mostra tutti i pulsanti": "Show all buttons",
+"Mostra i pulsanti su una riga": "Show the buttons on one row",
+"Spezzato: {r}, {x} in tutto.": "Split: {r}, {x} in total.",
+"Dura {x}.": "Lasts {x}.",
+"Sì, accedo": "Yes, sign in",
+"No, è la prima volta": "No, this is my first time",
+"Voglio creare un account": "I want to create an account",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Storage is full or saving is blocked: what you change now will be lost when you close the app. Save a copy right away."
 };

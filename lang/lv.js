@@ -996,5 +996,17 @@
 "Di chi sono i turni?": "Kam pieder šīs maiņas?",
 "Cosa vuol dire ogni sigla": "Ko nozīmē katrs saīsinājums",
 "Sostituisci i giorni già compilati": "Aizstāt jau aizpildītās dienas",
-"Anteprima": "Priekšskatījums"
+"Anteprima": "Priekšskatījums",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Uzmanību: pašlaik maiņas šajā ierīcē netiek saglabātas.",
+"Non riesco a salvare su questo dispositivo.": "Nevaru saglabāt šajā ierīcē.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Šajā ierīcē saglabātie dati bija bojāti. Atjaunoju pēdējās atvēršanas kopiju: pārbaudi pēdējās mainītās dienas.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Šajā ierīcē saglabātie dati bija bojāti, un nebija kopijas, ko atjaunot. Ar kontu tie paši atgriezīsies nākamajā sinhronizācijā; citādi ielādē kopiju sadaļā {x}.",
+"Mostra tutti i pulsanti": "Rādīt visas pogas",
+"Mostra i pulsanti su una riga": "Rādīt pogas vienā rindā",
+"Spezzato: {r}, {x} in tutto.": "Dalīta: {r}, kopā {x}.",
+"Dura {x}.": "Ilgst {x}.",
+"Sì, accedo": "Jā, piesakos",
+"No, è la prima volta": "Nē, šī ir pirmā reize",
+"Voglio creare un account": "Vēlos izveidot kontu",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Vieta ir beigusies vai saglabāšana ir bloķēta: tas, ko tagad mainīsi, pazudīs, aizverot lietotni. Uzreiz saglabā kopiju."
 };

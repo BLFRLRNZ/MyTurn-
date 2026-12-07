@@ -7,7 +7,9 @@
 <meta name="description" content="MyTurn: il calendario dei tuoi turni di lavoro. Scegli l'inizio, la fine si calcola da sola.">
 <meta name="theme-color" content="#f1f2f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#090a0e" media="(prefers-color-scheme: dark)">
-<script>try{var t=localStorage.getItem("myturn-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("myturn-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+/* se app.js o countries.js non arrivano: una volta si riprova da index.html (dove può esserci ancora la pagina di prima, completa), poi compare l'avviso #boot */
+addEventListener("error",function(e){var s=e.target;if(!s||s.tagName!=="SCRIPT"||!/\/(app|countries)\.js(\?|$)/.test(s.src||""))return;var again=1;try{again=sessionStorage.getItem("myturn-boot");sessionStorage.setItem("myturn-boot","1")}catch(x){}if(again)document.documentElement.className+=" bootfail";else location.replace("index.html")},true);</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -20,7 +22,7 @@
 <style>
 /* Layout: monochrome app chrome, colour only where there is a shift. Next shift leads, the month grid is the body, totals and tools follow (side rail on wide screens). */
 :root{
-  --bg:#f1f2f6; --surface:#ffffff; --sunken:#e9ebf1; --ink:#0d0f14; --muted:#676e80; --line:#e1e4eb;
+  --bg:#f1f2f6; --surface:#ffffff; --sunken:#e9ebf1; --ink:#0d0f14; --muted:#62687a; --line:#e1e4eb;
   --on-ink:#ffffff; --good:#12844a; --danger:#c22b22; --warn:#c96a00; --holiday:#cf3a2f;
   --m-bg:#ffe8ad; --m-fg:#553800; --m-dot:#f2a900;   /* mattina */
   --p-bg:#ffd2c0; --p-fg:#6b2407; --p-dot:#ff6b3d;   /* pomeriggio */
@@ -69,7 +71,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top{display:flex;align-items:center;gap:10px}
 .top .brand{margin-right:auto}
 .tabs{display:flex;gap:2px;background:var(--sunken);border-radius:13px;padding:3px}
-.tabs button{border:0;background:transparent;border-radius:10px;padding:7px 13px;min-height:36px;font-weight:500;color:var(--muted)}
+.tabs button{border:0;background:transparent;border-radius:10px;padding:7px 13px;min-height:38px;font-weight:500;color:var(--muted);position:relative}
+/* la zona che risponde al tocco è alta 44 anche dove il pulsante resta più basso */
+.tabs button::after,.chip::after,.linkbtn::after,.viewsw button::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em}
 .btn.round{position:relative}
@@ -91,13 +95,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .brand .dots{display:flex;gap:3px}
 .brand .dots i{width:9px;height:9px;border-radius:50%}
 .brand .dots i:nth-child(1){background:var(--m-dot)}.brand .dots i:nth-child(2){background:var(--p-dot)}.brand .dots i:nth-child(3){background:var(--n-dot)}
-.btn{border:0;background:var(--sunken);border-radius:12px;padding:9px 14px;min-height:42px;font-weight:500}
+.btn{border:0;background:var(--sunken);border-radius:12px;padding:9px 14px;min-height:44px;font-weight:500}
 .btn:hover{background:var(--line)}
 .btn.primary{background:var(--ink);color:var(--on-ink);font-weight:600}
 .btn.primary:hover{opacity:.88}
 .btn.ghost{background:transparent}
 .btn.danger{color:var(--danger);background:transparent}
-.btn.round{width:42px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--surface);box-shadow:var(--shadow)}
+.btn.round{width:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--surface);box-shadow:var(--shadow)}
 .btn.round svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* tints */
@@ -139,9 +143,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .monthbar{display:flex;align-items:center;gap:8px}
 .monthbar h1{margin:0;flex:1 1 auto;min-width:0;font-weight:700;font-size:clamp(24px,6.4vw,36px);line-height:1.05;letter-spacing:-.03em;text-transform:capitalize}
 .monthbar h1 span{color:var(--muted);font-weight:400}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 2px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);padding:8px 14px 8px 11px;min-height:38px;font-weight:500;font-size:14px;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.chip{position:relative;flex:0 0 auto;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);padding:8px 14px 8px 11px;min-height:38px;font-weight:500;font-size:14px;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
 .chip i{width:10px;height:10px;border-radius:50%;flex:none}
 .chip small{font-size:13px;color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
@@ -256,7 +260,7 @@ textarea{resize:vertical;min-height:60px}
 .span strong{font-weight:700;font-size:22px;letter-spacing:-.02em}
 .span span{font-size:13.5px;opacity:.8}
 .stepper{display:flex;align-items:center;gap:6px;background:var(--sunken);border-radius:13px;padding:3px;align-self:flex-start}
-.stepper button{width:40px;height:38px;border:0;border-radius:10px;background:var(--surface);font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.stepper button{width:44px;height:44px;border:0;border-radius:10px;background:var(--surface);font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .stepper output{font-weight:600;min-width:72px;text-align:center}
 #cyWkOut{min-width:118px}
 .stepper button:disabled{opacity:.4;cursor:default}
@@ -286,7 +290,7 @@ textarea{resize:vertical;min-height:60px}
 .cy-row{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:8px;align-items:center}
 @media(max-width:360px){.cy-row{grid-template-columns:minmax(0,1fr) 36px;grid-template-areas:"a c" "b b"}.cy-row>:nth-child(1){grid-area:a}.cy-row>:nth-child(2){grid-area:b}.cy-row>:nth-child(3){grid-area:c}}
 .stepper.small output{min-width:58px;font-size:14px}
-.stepper.small button{width:36px}
+.stepper.small button{width:40px}
 .strip{display:flex;flex-wrap:wrap;gap:3px}
 .rots{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .rots::-webkit-scrollbar{display:none}
@@ -350,8 +354,27 @@ dialog:focus{outline:none}
 .shwk span{color:var(--muted);font-size:13px}
 .quick{display:flex;gap:8px;align-items:center;min-width:0}
 .quick .chips{flex:1 1 auto;min-width:0}
+/* Turni rapidi sul telefono. Di base stanno su una riga che scorre di lato (il calendario resta in alto), con il bordo
+   destro sfumato finché c'è altro da vedere. La freccia (#qAll) li mostra tutti su più righe: allora la prima riga gira
+   intorno ai pulsanti di destra (per questo .qside viene prima nella pagina ed è "float", alto meno di una riga).
+   La scelta resta in myturn-chips. Da 600 px in su vanno sempre a capo e la freccia non c'è. */
+.qside{display:flex;gap:6px;align-items:center;flex:none;order:2}
+.qall{position:relative;border:0;background:var(--sunken);border-radius:12px;width:36px;height:42px;display:grid;place-items:center;color:var(--muted)}
+.qall::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.qall svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qall[aria-expanded="true"] svg{transform:rotate(180deg)}
+@media(min-width:600px){.qall{display:none}}
+@media(max-width:599px){
+  .cal.allchips .quick{display:block}
+  .cal.allchips .qside{float:right;margin:3px 0 0 8px}
+  .cal.allchips .quick .chips{display:block;overflow:visible;padding:3px 2px 0;margin-bottom:-6px;font-size:0;line-height:0}
+  .cal.allchips .quick .chip{margin:0 6px 6px 0;vertical-align:top;line-height:1.2}
+  .cal.allchips>#lchips{flex-wrap:wrap;overflow:visible;gap:6px}
+  .cal:not(.allchips) .chips.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+}
+
 .viewsw{display:flex;gap:2px;background:var(--sunken);border-radius:12px;padding:3px;flex:none}
-.viewsw button{border:0;background:transparent;width:38px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.viewsw button{position:relative;border:0;background:transparent;width:40px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
 .viewsw button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .viewsw svg,.search svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .search{position:relative}
@@ -438,7 +461,7 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 .legend b{color:var(--ink);font-weight:600}
 .warnline{color:var(--warn);font-size:13.5px;font-weight:600;margin:0}
 .warnline.neg{color:var(--danger)}
-.linkbtn{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;font-weight:500;align-self:flex-start;min-height:32px}
+.linkbtn{position:relative;border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;font-weight:500;align-self:flex-start;min-height:32px}
 .legal{font-size:13px;color:var(--muted);margin:2px 0 0}
 .alrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .alrow .check{margin:0;flex:1;min-width:0}
@@ -566,6 +589,13 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 .update button{border:0;border-radius:11px;padding:8px 13px;min-height:38px;font-weight:600}
 .update .go{background:var(--on-ink);color:var(--ink)}
 .update .later{background:transparent;color:inherit;opacity:.8}
+/* avviso se il codice dell'app non arriva (rete debole alla prima apertura o durante un aggiornamento). Niente JavaScript: compare da solo dopo 9 secondi, o subito con .bootfail; app.js lo toglie appena parte */
+.boot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));width:min(520px,calc(100% - 32px));background:var(--ink);color:var(--on-ink);border-radius:18px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;z-index:95;box-shadow:0 16px 40px -12px rgba(0,0,0,.45);font-size:14px;line-height:1.35;visibility:hidden;animation:bootIn 0s linear 9s forwards}
+.boot p{margin:0;flex:1 1 220px;min-width:0}
+.boot p span{display:block;opacity:.75;font-size:13px;margin-top:3px}
+.boot a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:11px;background:var(--on-ink);color:var(--ink);font-weight:600;text-decoration:none}
+.bootfail .boot{visibility:visible;animation:none}
+@keyframes bootIn{to{visibility:visible}}
 /* avvisi sui dati (salvataggio che non riesce, dati rovinati): come la barra degli aggiornamenti, ma restano finché serve */
 .update.warn{background:var(--warn-bg,#7a2e0b);color:#fff;z-index:61}.update.warn .go{background:#fff;color:#7a2e0b}.update.warn span{opacity:.92}
 #upBar:not([hidden])~.update.warn,#svBar:not([hidden])~#ldBar{top:calc(96px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
@@ -601,11 +631,14 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
       <button class="btn round" id="next" aria-label="Mese successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
     </div>
     <div class="quick">
-      <div class="chips" id="chips" role="group" aria-label="Inserimento rapido"></div>
+      <div class="qside">
+      <button type="button" class="qall" id="qAll" aria-expanded="false" aria-controls="chips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
       <div class="viewsw" role="group" aria-label="Vista">
         <button type="button" id="vCal" aria-pressed="true" aria-label="Vista calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
         <button type="button" id="vList" aria-pressed="false" aria-label="Vista elenco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="18" r=".9"/></svg></button>
       </div>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Inserimento rapido"></div>
     </div>
     <div class="chips" id="lchips" role="group" aria-label="Etichettatura rapida"></div>
     <p class="hint" id="hint"></p>
@@ -624,7 +657,7 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
     <section class="panel" id="warnCard" hidden></section>
   </aside>
 
-  <section class="yearview" id="yearView" aria-label="Riepilogo dell'anno">
+  <section class="yearview" id="yearView" role="main" aria-label="Riepilogo dell'anno">
     <div class="monthbar">
       <h1 id="yTitle"></h1>
       <button class="btn round" id="yPrev" aria-label="Anno precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
@@ -1261,11 +1294,12 @@ dl.pay .totrow{border-top:1px solid var(--line);padding-top:10px;font-weight:700
 
 <div class="update" id="upBar" role="status" hidden><div><b id="upTitle"></b><span id="upNotes"></span></div><div class="acts"><button type="button" class="later" id="upLater">Più tardi</button><button type="button" class="go" id="upGo">Aggiorna</button></div></div>
 
-<div class="update warn" id="svBar" role="alert" hidden><div><b>Non riesco a salvare su questo dispositivo.</b><span>Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva una copia per non perdere niente.</span></div><div class="acts"><button type="button" class="go" id="svCopy">Salva una copia dei turni</button></div></div>
+<div class="update warn" id="svBar" role="alert" hidden><div><b>Non riesco a salvare su questo dispositivo.</b><span>Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.</span></div><div class="acts"><button type="button" class="go" id="svCopy">Salva una copia dei turni</button></div></div>
 <div class="update warn" id="ldBar" role="alert" hidden><div><span id="ldMsg"></span></div><div class="acts"><button type="button" class="go" id="ldOk">Chiudi</button></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" hidden>Annulla</button></div>
 
+<div class="boot" id="boot" role="alert"><p>MyTurn non si è caricata del tutto: la connessione è debole o assente.<span lang="en">MyTurn did not load completely: the connection is weak or missing.</span></p><a href="index.html">Riprova · Try again</a></div>
 <script src="countries.js"></script>
-<script src="app.js?v=2.16.0"></script>
+<script src="app.js?v=2.17.0"></script>
 </body>
 </html>

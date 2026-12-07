@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Wessen Schichten sind das?",
 "Cosa vuol dire ogni sigla": "Was jedes Kürzel bedeutet",
 "Sostituisci i giorni già compilati": "Bereits ausgefüllte Tage ersetzen",
-"Anteprima": "Vorschau"
+"Anteprima": "Vorschau",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Achtung: Im Moment werden deine Schichten auf diesem Gerät nicht gespeichert.",
+"Non riesco a salvare su questo dispositivo.": "Auf diesem Gerät kann ich nicht speichern.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Die auf diesem Gerät gespeicherten Daten waren beschädigt. Ich habe die Kopie vom letzten Öffnen wiederhergestellt: Prüfe die Tage, die du zuletzt geändert hattest.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Die auf diesem Gerät gespeicherten Daten waren beschädigt und es gab keine Kopie zum Wiederherstellen. Mit einem Konto kommen sie bei der nächsten Synchronisierung von selbst zurück; sonst lade eine Kopie über {x}.",
+"Mostra tutti i pulsanti": "Alle Schaltflächen anzeigen",
+"Mostra i pulsanti su una riga": "Schaltflächen in einer Zeile anzeigen",
+"Spezzato: {r}, {x} in tutto.": "Geteilt: {r}, insgesamt {x}.",
+"Dura {x}.": "Dauert {x}.",
+"Sì, accedo": "Ja, ich melde mich an",
+"No, è la prima volta": "Nein, ich bin zum ersten Mal hier",
+"Voglio creare un account": "Ich möchte ein Konto erstellen",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Der Speicher ist voll oder das Speichern ist blockiert: Was du jetzt änderst, geht beim Schließen der App verloren. Speichere sofort eine Kopie."
 };

@@ -1044,5 +1044,17 @@
 "Di chi sono i turni?": "Čie sú tieto zmeny?",
 "Cosa vuol dire ogni sigla": "Čo znamená každá skratka",
 "Sostituisci i giorni già compilati": "Nahradiť už vyplnené dni",
-"Anteprima": "Náhľad"
+"Anteprima": "Náhľad",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Pozor: zmeny sa teraz do tohto zariadenia neukladajú.",
+"Non riesco a salvare su questo dispositivo.": "Do tohto zariadenia sa nedarí ukladať.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Údaje uložené v tomto zariadení boli poškodené. Obnovila sa kópia z posledného otvorenia: skontroluj dni, ktoré sa naposledy menili.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Údaje uložené v tomto zariadení boli poškodené a nebola k dispozícii žiadna kópia na obnovenie. S účtom sa samy vrátia pri najbližšej synchronizácii; inak načítaj kópiu v časti {x}.",
+"Mostra tutti i pulsanti": "Zobraziť všetky tlačidlá",
+"Mostra i pulsanti su una riga": "Zobraziť tlačidlá v jednom riadku",
+"Spezzato: {r}, {x} in tutto.": "Delená: {r}, spolu {x}.",
+"Dura {x}.": "Trvá {x}.",
+"Sì, accedo": "Áno, prihlásim sa",
+"No, è la prima volta": "Nie, som tu prvýkrát",
+"Voglio creare un account": "Chcem si vytvoriť účet",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Miesto sa minulo alebo je ukladanie zablokované: čo teraz zmeníš, sa po zatvorení aplikácie stratí. Hneď si ulož kópiu."
 };

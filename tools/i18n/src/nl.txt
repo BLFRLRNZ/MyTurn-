@@ -907,3 +907,15 @@ Van wie zijn de diensten?
 Wat elke code betekent
 Al ingevulde dagen vervangen
 Voorbeeld
+Let op: op dit moment worden je diensten niet op dit apparaat bewaard.
+Ik kan niet opslaan op dit apparaat.
+De gegevens die op dit apparaat waren bewaard, waren beschadigd. Ik heb de kopie van de laatste keer openen teruggezet: controleer de dagen die je het laatst had gewijzigd.
+De gegevens die op dit apparaat waren bewaard, waren beschadigd en er was geen kopie om terug te zetten. Met een account komen ze bij de volgende synchronisatie vanzelf terug; laad anders een kopie via {x}.
+Alle knoppen tonen
+Knoppen op één rij tonen
+Gebroken: {r}, in totaal {x}.
+Duurt {x}.
+Ja, ik log in
+Nee, dit is de eerste keer
+Ik wil een account maken
+De opslag is vol of opslaan is geblokkeerd: wat je nu wijzigt, gaat verloren als je de app sluit. Bewaar meteen een kopie.

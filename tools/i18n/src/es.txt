@@ -907,3 +907,15 @@ Para una foto: hoja recta, bien iluminada y entera en el encuadre.
 Qué significa cada sigla
 Sustituir los días ya rellenos
 Vista previa
+Atención: ahora mismo los turnos no se están guardando en este dispositivo.
+No puedo guardar en este dispositivo.
+Los datos guardados en este dispositivo estaban dañados. He recuperado la copia de la última vez que se abrió la app: revisa los últimos días que habías cambiado.
+Los datos guardados en este dispositivo estaban dañados y no había ninguna copia que recuperar. Con la cuenta vuelven solos en la próxima sincronización; si no, carga una copia desde {x}.
+Mostrar todos los botones
+Mostrar los botones en una fila
+Partido: {r}, {x} en total.
+Dura {x}.
+Sí, inicio sesión
+No, es la primera vez
+Quiero crear una cuenta
+El espacio se ha agotado o el guardado está bloqueado: lo que cambies ahora se perderá al cerrar la app. Guarda una copia ahora mismo.

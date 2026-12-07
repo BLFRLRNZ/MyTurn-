@@ -4,6 +4,10 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
+/* avvio: se countries.js non è arrivato ci si ferma qui con l'avviso #boot (aprire senza i paesi rimetterebbe "Italia" nelle impostazioni);
+   altrimenti l'avviso non serve più */
+if(!window.MYTURN_COUNTRIES){document.documentElement.classList.add("bootfail");return;}
+{const b=$("boot");if(b)b.remove();try{sessionStorage.removeItem("myturn-boot");}catch(e){}}
 /* informativa privacy e condizioni d'uso (pagine del sito, in italiano e in inglese) */
 const SITE="https://blfrlrnz.github.io/MyTurn-/";
 /* le pagine sono pronte in _bozze/ (non pubblicate): manca l'email di contatto. Quando c'è, spostarle nella cartella
@@ -67,7 +71,12 @@ function fRange(a,b,o){try{const f=new Intl.DateTimeFormat(LOC,o);if(f.formatRan
 const KIND={r:"Riposo",f:"Ferie",p:"Permesso",m:"Malattia"};
 const KSHORT={r:"Riposo",f:"Ferie",p:"Perm.",m:"Mal."};
 const kind=k=>t(KIND[k]),kshort=k=>t(KSHORT[k]);
-const hrs=n=>(Math.round(n*100)/100).toLocaleString(LOC,{maximumFractionDigits:2});
+/* Le ore si scrivono "ore:minuti" (7:30 e non 7,5; 0:52 e non 0,87): si leggono senza fare conti e occupano lo stesso
+   spazio. numTxt() resta per i numeri che non sono ore (le percentuali delle maggiorazioni). hmin() è la forma per le frasi
+   ("9 h 30 min"), la stessa del conto alla rovescia del prossimo turno. */
+const numTxt=n=>(Math.round(n*100)/100).toLocaleString(LOC,{maximumFractionDigits:2});
+const hrs=n=>{const m=Math.round(Math.abs(n)*60),h=Math.floor(m/60),r=m%60;return(n<0&&m?"−":"")+h.toLocaleString(LOC)+(r?":"+pad(r):"");};
+const hmin=n=>{const m=Math.max(0,Math.round(n*60)),h=Math.floor(m/60),r=m%60;return h?(r?t("{h} h {m} min",{h,m:r}):t("{h} h",{h})):t("{m} min",{m:r});};
 const dU=n=>t("{n} g",{n:typeof n==="number"?n.toLocaleString(LOC):n});
 const money=v=>v.toLocaleString(LOC,{style:"currency",currency:CUR});
 const span=min=>{min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;
@@ -97,7 +106,7 @@ function translateDom(){const w=document.createTreeWalker(document.body,NodeFilt
     ["placeholder","aria-label","title","alt"].forEach(a=>{if(!el.hasAttribute(a))return;if(m[a]==null)m[a]=el.getAttribute(a);el.setAttribute(a,t(m[a]));});});
   document.documentElement.lang=LANG;}
 const hosted=!!(window.claude&&window.claude.use);
-const APP_VERSION="2.16.0";
+const APP_VERSION="2.17.0";
 const LOGO={arcs:[["M206.6 103.8A160 160 0 0 1 412.5 222.7","#7C7FFF"],["M412.5 289.3A160 160 0 0 1 206.6 408.2","#FFB61D"],["M148.9 374.9A160 160 0 0 1 148.9 137.1","#FF6B3D"]],hands:["M256 256L256.0 172.0","M256 256L308.0 286.0"]};
 const LOGO_PDF="1 J 0.486 0.498 1.000 RG 48 w 206.6 103.8 m 249.7 89.8 296.7 94.8 336.0 117.4 c 375.3 140.1 403.1 178.4 412.5 222.7 c S 1.000 0.714 0.114 RG 48 w 412.5 289.3 m 403.1 333.6 375.3 371.9 336.0 394.6 c 296.7 417.2 249.7 422.2 206.6 408.2 c S 1.000 0.420 0.239 RG 48 w 148.9 374.9 m 115.2 344.6 96.0 301.3 96.0 256.0 c 96.0 210.7 115.2 167.4 148.9 137.1 c S 1 1 1 RG 30 w 256 256 m 256.0 172.0 l S 1 1 1 RG 30 w 256 256 m 308.0 286.0 l S 1 1 1 rg 278 256 m 278 268.2 268.2 278 256 278 c 243.8 278 234 268.2 234 256 c 234 243.8 243.8 234 256 234 c 268.2 234 278 243.8 278 256 c f";
 function drawLogo(g,x,y,size){g.save();g.translate(x,y);g.scale(size/512,size/512);const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,"#1c1f2a");gr.addColorStop(1,"#0a0b10");g.fillStyle=gr;g.beginPath();if(g.roundRect)g.roundRect(0,0,512,512,118);else g.rect(0,0,512,512);g.fill();g.lineCap="round";g.lineWidth=48;LOGO.arcs.forEach(a=>{g.strokeStyle=a[1];g.stroke(new Path2D(a[0]));});g.strokeStyle="#fff";g.lineWidth=30;LOGO.hands.forEach(h=>g.stroke(new Path2D(h)));g.fillStyle="#fff";g.beginPath();g.arc(256,256,22,0,7);g.fill();g.restore();}
@@ -228,10 +237,10 @@ function payHtml(title,P){const s=S.settings,hide=payHidden(),cur=v=>hide?"•�
   let h='<div class="payhead"><div class="eyebrow">'+title+'</div><button type="button" class="linkbtn" data-paytoggle>'+(hide?t("Mostra importi"):t("Nascondi importi"))+'</button></div><div class="big">'+cur(P.tot)+'</div><dl class="pay">';
   const row=(l,sub,v)=>{h+="<dt>"+l+(sub?"<small>"+sub+"</small>":"")+"</dt><dd>"+cur(v)+"</dd>";};
   row(t("Ore lavorate"),hrs(P.h)+" h × "+(hide?"••":money(s.rate)),P.base);
-  if(s.pOt)row(t("Straordinari"),hrs(P.ot)+" h, +"+hrs(s.pOt)+"%",P.eOt);
-  if(s.pNight)row(t("Notturno"),hrs(P.night)+" h, +"+hrs(s.pNight)+"%",P.eNight);
-  if(s.pSun)row(t("Domenica"),hrs(P.sun)+" h, +"+hrs(s.pSun)+"%",P.eSun);
-  if(s.pHol)row(t("Festivi"),hrs(P.hol)+" h, +"+hrs(s.pHol)+"%",P.eHol);
+  if(s.pOt)row(t("Straordinari"),hrs(P.ot)+" h, +"+numTxt(s.pOt)+"%",P.eOt);
+  if(s.pNight)row(t("Notturno"),hrs(P.night)+" h, +"+numTxt(s.pNight)+"%",P.eNight);
+  if(s.pSun)row(t("Domenica"),hrs(P.sun)+" h, +"+numTxt(s.pSun)+"%",P.eSun);
+  if(s.pHol)row(t("Festivi"),hrs(P.hol)+" h, +"+numTxt(s.pHol)+"%",P.eHol);
   if(P.ocN&&s.ocPay)row(t("Reperibilità"),P.ocN+" × "+(hide?"••":money(s.ocPay)),P.eOc);
   h+='</dl><p class="note">'+t("Stima lorda indicativa. È solo per te: non compare nel PDF né nelle immagini condivise.")+'</p>';
   if(!(s.pOt||s.pNight||s.pSun||s.pHol))h+='<button type="button" class="linkbtn" data-set="stPOt">'+t("Aggiungi le maggiorazioni")+'</button>';
@@ -305,7 +314,7 @@ function saveWarn(){setStatus();$("svBar").hidden=!saveBad;
 $("svCopy").onclick=()=>$("bakBtn").click();
 /* dopo l'avvio: dice se i dati salvati erano rovinati */
 function loadTell(){if(!loadNote)return;const n=loadNote;loadNote="";
-  $("ldMsg").textContent=n==="prev"?t("I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato."):t("I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia dagli Strumenti.");
+  $("ldMsg").textContent=n==="prev"?t("I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato."):t("I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.",{x:t("Strumenti")});
   $("ldBar").hidden=false;}
 $("ldOk").onclick=()=>{$("ldBar").hidden=true;};
 
@@ -342,7 +351,16 @@ function renderChips(){const p=S.settings.presets;let h="";
   else if(brush&&lbrush)h2="<b>"+esc(bn)+" + "+esc(ln)+".</b> "+t("Ogni giorno che tocchi riceve turno ed etichetta insieme.");
   else if(brush)h2="<b>"+t("{x} attivo.",{x:esc(bn)})+"</b> "+(L.length?t("Tocca i giorni da assegnare, e scegli anche un'etichetta se vuoi. Tocca di nuovo il pulsante per finire."):t("Tocca i giorni da assegnare. Tocca di nuovo il pulsante per finire."));
   else if(lbrush)h2="<b>"+t("Etichetta {x} attiva.",{x:esc(ln)})+"</b> "+t("Tocca i giorni con un turno per aggiungerla o toglierla.");
-  $("hint").innerHTML=h2;}
+  $("hint").innerHTML=h2;chipsMode();}
+/* turni rapidi sul telefono: su una riga che scorre (di base) oppure tutti visibili su più righe (allchips); la scelta resta in myturn-chips */
+const CHIPS_K="myturn-chips";
+const chipsAll=()=>{try{return localStorage.getItem(CHIPS_K)==="all";}catch(e){return false;}};
+function chipsFade(){["chips","lchips"].forEach(id=>{const c=$(id);c.classList.toggle("more",c.scrollWidth-c.clientWidth-c.scrollLeft>6);});}
+function chipsMode(){const all=chipsAll();document.querySelector(".cal").classList.toggle("allchips",all);
+  $("qAll").setAttribute("aria-expanded",all);$("qAll").setAttribute("aria-label",all?t("Mostra i pulsanti su una riga"):t("Mostra tutti i pulsanti"));chipsFade();}
+$("qAll").onclick=()=>{try{localStorage.setItem(CHIPS_K,chipsAll()?"row":"all");}catch(e){}chipsMode();};
+["chips","lchips"].forEach(id=>$(id).addEventListener("scroll",chipsFade,{passive:true}));
+window.addEventListener("resize",chipsFade);
 /* ---------- vista elenco e ricerca ---------- */
 function listView(){try{return localStorage.getItem("myturn-view")==="list";}catch(e){return false;}}
 const fold=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -412,7 +430,7 @@ function renderNext(list){
   c.className="hero t-"+sl(sh);
   if(sh.start<=now){const pct=Math.min(100,Math.max(0,(now-sh.start)/(sh.end-sh.start)*100));
     c.innerHTML='<div class="eyebrow">'+t("In turno adesso")+jn(sh)+'</div>'+range+'<div class="track" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div><p>'+t("Mancano <b>{a}</b> alla fine. Hai fatto {b}.",{a:span((sh.end-now)/60000),b:span((now-sh.start)/60000)})+"</p>";}
-  else c.innerHTML='<div class="eyebrow">'+t("Prossimo turno")+jn(sh)+'</div><div class="when">'+day+"</div>"+range+"<p>"+t("Inizia tra <b>{x}</b>.",{x:span((sh.start-now)/60000)})+" "+(sh.split?t("Spezzato: {r}, {h} ore in tutto.",{r:rangeTxt(sh),h:hrs(sh.dur)}):t("Dura {h} ore.",{h:hrs(sh.dur)}))+"</p>";
+  else c.innerHTML='<div class="eyebrow">'+t("Prossimo turno")+jn(sh)+'</div><div class="when">'+day+"</div>"+range+"<p>"+t("Inizia tra <b>{x}</b>.",{x:span((sh.start-now)/60000)})+" "+(sh.split?t("Spezzato: {r}, {x} in tutto.",{r:rangeTxt(sh),x:hmin(sh.dur)}):t("Dura {x}.",{x:hmin(sh.dur)}))+"</p>";
 }
 function monthData(y,m,list,flags){
   const ym=y+"-"+pad(m+1),first=monday(new Date(y,m,1)),last=new Date(y,m+1,0);
@@ -790,23 +808,23 @@ function renderYear(){const y=yv,D=yearData(y),T=D.T,cur=new Date(),curY=cur.get
 /* statistiche dell'anno: tipi di turno, turni per mese, extra/notti/festivi, giorni della settimana, cifre chiave */
 function renderYStats(y,D){const T=D.T,el=$("yStats");el.hidden=!T.n;if(!T.n){el.innerHTML="";return;}
   const pc=v=>Math.round(v/T.n*100)+"%",SL=[["m",T.tm,t("Mattina")],["p",T.tp,t("Pomeriggio")],["n",T.tn,t("Notte")]].filter(x=>x[1]);
-  let h='<div class="eyebrow">'+t("Statistiche del {y}",{y})+'</div><h4 class="ysub">'+t("Tipi di turno")+'</h4>'
+  let h='<div class="eyebrow">'+t("Statistiche del {y}",{y})+'</div><div class="ysub" role="heading" aria-level="2">'+t("Tipi di turno")+'</div>'
     +'<div class="mix" role="img" aria-label="'+esc(SL.map(x=>x[2]+" "+x[1]).join(", "))+'">'+SL.map(x=>'<i class="d-'+x[0]+'" style="flex:'+x[1]+'"></i>').join("")+"</div>"
     +'<div class="legend mixl">'+SL.map(x=>'<span><i class="dot d-'+x[0]+'"></i>'+esc(x[2])+" <b>"+x[1]+"</b> · "+pc(x[1])+"</span>").join("")+"</div>";
   // turni per mese, divisi per tipo
   const mx=Math.max(1,...D.M.map(m=>m.n)),cur=new Date();
-  h+='<h4 class="ysub">'+t("Turni per mese")+'</h4><div class="sbars">'+D.M.map((m,i)=>'<button type="button" data-ym="'+i+'"'+(y===cur.getFullYear()&&i===cur.getMonth()?' aria-current="date"':"")
+  h+='<div class="ysub" role="heading" aria-level="2">'+t("Turni per mese")+'</div><div class="sbars">'+D.M.map((m,i)=>'<button type="button" data-ym="'+i+'"'+(y===cur.getFullYear()&&i===cur.getMonth()?' aria-current="date"':"")
     +' aria-label="'+esc(t("{m}: {a} di mattina, {b} di pomeriggio, {c} di notte",{m:MONTHS[i],a:m.tm,b:m.tp,c:m.tn}))+'"><span class="v">'+(m.n||"")+'</span><span class="col">'
     +(m.tn?'<i class="d-n" style="height:'+(m.tn/mx*100)+'%"></i>':"")+(m.tp?'<i class="d-p" style="height:'+(m.tp/mx*100)+'%"></i>':"")+(m.tm?'<i class="d-m" style="height:'+(m.tm/mx*100)+'%"></i>':"")
     +'</span><span>'+MONTHS[i][0].toUpperCase()+"</span></button>").join("")+"</div>";
   // extra, notti e festivi mese per mese
   const mini=(lab,vals,fmt,cls)=>{const mv=Math.max(...vals);return '<div class="mini"><div class="minih"><span>'+esc(lab)+"</span><b>"+fmt(vals.reduce((a,b)=>a+b,0))+'</b></div><div class="minib" aria-hidden="true">'
     +vals.map(v=>'<i class="'+cls+(v?"":" z")+'" style="height:'+(mv?Math.max(v/mv*100,v?8:0):0)+'%"></i>').join("")+"</div></div>";};
-  h+='<h4 class="ysub">'+t("Extra, notti e festivi")+'</h4><div class="minis">'
+  h+='<div class="ysub" role="heading" aria-level="2">'+t("Extra, notti e festivi")+'</div><div class="minis">'
     +mini(t("Ore extra"),D.M.map(m=>m.ot),v=>hrs(v)+" h","bx")+mini(t("Ore notturne"),D.M.map(m=>m.night),v=>hrs(v)+" h","d-n")+mini(t("Domeniche e festivi"),D.M.map(m=>m.fe),v=>String(v),"bh")+"</div>";
   // giorni della settimana
   const wmx=Math.max(1,...T.wd);
-  h+='<h4 class="ysub">'+t("Giorni della settimana")+'</h4><div class="wbars">'+[0,1,2,3,4,5,6].map(i=>{const dw=(WS+i)%7,d=addDays(new Date(2024,0,7),dw);
+  h+='<div class="ysub" role="heading" aria-level="2">'+t("Giorni della settimana")+'</div><div class="wbars">'+[0,1,2,3,4,5,6].map(i=>{const dw=(WS+i)%7,d=addDays(new Date(2024,0,7),dw);
     return '<div><span>'+esc(df(d,{weekday:"short"}))+'</span><span class="track"><i style="width:'+(T.wd[dw]/wmx*100)+'%"></i></span><b>'+T.wd[dw]+"</b></div>";}).join("")+"</div>";
   // cifre chiave
   const prev=yearData(y-1).T;
@@ -1815,7 +1833,7 @@ async function setLang(l){if(!LANGS[l])l="it";await loadLang(l);if(l!=="it"&&!I1
   setNames();translateDom();setStatus();render();renderUpInfo();bkRender();try{renderAccount();}catch(e){}try{wgSync(true);}catch(e){}if($("st").open)renderCountryUI();if($("ob").open)obRender();}
 window.myturnSetLang=setLang;
 /* ---------- benvenuto: lingua, paese, regione, ore del turno ---------- */
-const OB={step:0,lang:"it",country:"IT",region:"",patron:null,wd:8,sat:6,q:"",existing:false,acct:false};
+const OB={step:0,lang:"it",country:"IT",region:"",patron:null,wd:8,sat:6,q:"",existing:false,acct:false,auth:"",satSet:false};
 function guessSetup(){const nl=(navigator.languages&&navigator.languages[0]||navigator.language||"it-IT");
   const two=nl.slice(0,2).toLowerCase(),c=(nl.split("-")[1]||"").toUpperCase(),full=two+"-"+c,l=LANGS[full]?full:LANGS[two]?two:"en";
   const home={en:"GB",fr:"FR",de:"DE",es:"ES",pt:"PT",nl:"NL",pl:"PL",ro:"RO",bg:"BG",hr:"HR",cs:"CZ",da:"DK",et:"EE",fi:"FI",el:"GR",hu:"HU",lv:"LV",lt:"LT",sk:"SK",sl:"SI",sv:"SE"}[two];
@@ -1823,14 +1841,17 @@ function guessSetup(){const nl=(navigator.languages&&navigator.languages[0]||nav
 function obSteps(){const C=CTRYS[OB.country]||{};const st=["lang"];if(OB.acct)st.push("account");st.push("country");if(C.reg||C.patrons)st.push("place");st.push("hours","done");return st;}
 function obRender(){const steps=obSteps(),cur=steps[OB.step],C=CTRYS[OB.country]||{},opt=(v,l,sel,sub)=>'<button type="button" class="opt" data-v="'+esc(v)+'" aria-pressed="'+!!sel+'"><span>'+esc(l)+"</span>"+(sub?"<small>"+esc(sub)+"</small>":"")+"</button>";
   $("obDots").innerHTML=steps.map((_,i)=>'<i class="'+(i<=OB.step?"on":"")+'"></i>').join("");
-  $("obBack").hidden=OB.step===0;$("obNext").textContent=cur==="done"?t("Inizia"):cur==="account"&&!AU?t("Continua senza account"):t("Avanti");
-  $("obNext").classList.toggle("primary",!(cur==="account"&&!AU));$("obNext").classList.toggle("ghost",cur==="account"&&!AU);let h="";
+  /* passo "account": prima la domanda (tre risposte), il modulo di accesso solo a chi lo chiede (OB.auth = "login" o "signup") */
+  const form=cur==="account"&&!AU&&!!OB.auth;
+  $("obBack").hidden=OB.step===0;$("obNext").textContent=cur==="done"?t("Inizia"):form?t("Continua senza account"):t("Avanti");
+  $("obNext").classList.toggle("primary",!form);$("obNext").classList.toggle("ghost",form);let h="";
   if(cur==="lang"){$("obTitle").textContent=OB.existing?t("Novità: lingua e paese"):t("Benvenuto in {app}",{app:APP});
     $("obSub").textContent=OB.existing?t("Scegli lingua e paese: l'app si imposta con le regole e le festività giuste. I tuoi turni restano dove sono."):t("Il calendario dei tuoi turni. Scegli la lingua.");
     h='<div class="optlist" data-k="lang">'+Object.keys(LANGS).map(l=>opt(l,LANGS[l].n,l===OB.lang)).join("")+"</div>";}
   else if(cur==="account"){$("obTitle").textContent=t("Hai già un account?");
     $("obSub").textContent=t("Accedi per ritrovare qui turni e impostazioni. Se è la prima volta, puoi creare un account oppure continuare senza.");
-    h=AU?'<p class="bpst ok">'+esc(t("Hai effettuato l'accesso come {e}.",{e:AU.user.email}))+"</p>":'<div id="obAuth"></div>';}
+    h=AU?'<p class="bpst ok">'+esc(t("Hai effettuato l'accesso come {e}.",{e:AU.user.email}))+"</p>":OB.auth?'<div id="obAuth"></div>'
+      :'<div class="optlist" data-k="acct">'+opt("login",t("Sì, accedo"))+opt("no",t("No, è la prima volta"))+opt("signup",t("Voglio creare un account"))+"</div>";}
   else if(cur==="country"){$("obTitle").textContent=t("Dove lavori?");$("obSub").textContent=t("Servono per festività, riposi minimi, ore notturne e valuta.");
     const list=Object.keys(CTRYS).map(c=>[c,ctryName(c),CTRYS[c].n[CTRYS[c].lang]]).sort((a,b)=>a[1].localeCompare(b[1],LOC)).filter(x=>!OB.q||fold(x[1]+" "+(x[2]||"")).includes(fold(OB.q)));
     h=(Object.keys(CTRYS).length>8?'<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" id="obQ" placeholder="'+esc(t("Cerca un paese"))+'" aria-label="'+esc(t("Cerca un paese"))+'" value="'+esc(OB.q)+'" autocomplete="off"></div>':"")
@@ -1845,14 +1866,17 @@ function obRender(){const steps=obSteps(),cur=steps[OB.step],C=CTRYS[OB.country]
       +(OB.region?"<dt>"+t("Regione o provincia")+"</dt><dd>"+esc(locName(C.reg[OB.region].n))+"</dd>":"")+(OB.patron?"<dt>"+t("Santo patrono")+"</dt><dd>"+esc(OB.patron.c)+"</dd>":"")
       +"<dt>"+t("Turno")+"</dt><dd>"+t("{w} ore, sabato {s}",{w:hrs(OB.wd),s:hrs(OB.sat)})+"</dd><dt>"+t("Riposo minimo")+"</dt><dd>"+t("{h} ore",{h:r.rest||11})+"</dd><dt>"+t("Media massima")+"</dt><dd>"+t("{h} ore a settimana",{h:r.maxWeek||48})+"</dd><dt>"+t("Ore notturne")+"</dt><dd>"+pad(nt[0])+"–"+pad(nt[1])+"</dd></dl>"
       +'<p class="help">'+t("Gli avvisi su riposi e ore sono indicativi e non sostituiscono il tuo contratto.")+"</p>";}
-  $("obBody").innerHTML=h;if($("obAuth"))authUI($("obAuth"),{mode:"login",onDone:obAuthDone});const q=$("obQ");if(q&&OB.qFocus){q.focus();q.setSelectionRange(q.value.length,q.value.length);}}
+  $("obBody").innerHTML=h;if($("obAuth"))authUI($("obAuth"),{mode:OB.auth==="signup"?"signup":"login",onDone:obAuthDone});const q=$("obQ");if(q&&OB.qFocus){q.focus();q.setSelectionRange(q.value.length,q.value.length);}}
 $("obBody").addEventListener("click",async ev=>{const b=ev.target.closest(".opt");if(!b)return;const k=b.parentNode.dataset.k,v=b.dataset.v;
-  if(k==="lang"){OB.lang=v;if(v!==LANG)await setLang(v);}else if(k==="country"){if(OB.country!==v){OB.country=v;OB.region="";OB.patron=null;}}obRender();});
+  if(k==="lang"){OB.lang=v;if(v!==LANG)await setLang(v);}else if(k==="country"){if(OB.country!==v){OB.country=v;OB.region="";OB.patron=null;}}
+  else if(k==="acct"){if(v==="no")OB.step++;else OB.auth=v;}obRender();});
 $("obBody").addEventListener("input",ev=>{const id=ev.target.id;
   if(id==="obQ"){OB.q=ev.target.value;OB.qFocus=true;obRender();OB.qFocus=false;}
   else if(id==="obReg")OB.region=ev.target.value;else if(id==="obPat")OB.patron=ev.target.value?{c:ev.target.value}:null;
-  else if(id==="obWd")OB.wd=num(ev.target.value,0.5,16,OB.wd);else if(id==="obSat")OB.sat=num(ev.target.value,0.5,16,OB.sat);});
-$("obBack").onclick=()=>{OB.step=Math.max(0,OB.step-1);obRender();};
+  /* il sabato segue il turno normale finché non lo si cambia a mano (prima configurazione) */
+  else if(id==="obWd"){OB.wd=num(ev.target.value,0.5,16,OB.wd);if(!OB.existing&&!OB.satSet){OB.sat=OB.wd;if($("obSat"))$("obSat").value=OB.sat;}}
+  else if(id==="obSat"){OB.sat=num(ev.target.value,0.5,16,OB.sat);OB.satSet=true;}});
+$("obBack").onclick=()=>{if(obSteps()[OB.step]==="account"&&OB.auth&&!AU){OB.auth="";obRender();return;}OB.step=Math.max(0,OB.step-1);obRender();};
 $("obNext").onclick=()=>{const steps=obSteps();if(steps[OB.step]==="done"){obFinish();return;}OB.step++;obRender();};
 $("ob").addEventListener("cancel",ev=>ev.preventDefault());
 function obFinish(){const s=S.settings,fresh=!OB.existing;
@@ -1870,7 +1894,8 @@ async function obAuthDone(kind,pw,stat){const r=await authSync(pw,kind==="reset"
 function obStart(){OB.existing=Object.keys(S.days).length>0||!!S.settings.labels.length;OB.acct=SB_ON()&&!OB.existing&&!AU;
   if(OB.existing){OB.lang=LANG;OB.country=S.settings.country;OB.region=S.settings.region;OB.patron=S.settings.patron&&S.settings.patron.c?S.settings.patron:null;}
   else{const g=guessSetup();OB.lang=LANG!=="it"?LANG:g.lang;OB.country=g.country;}
-  OB.wd=S.settings.wd;OB.sat=S.settings.sat;OB.step=0;OB.q="";obRender();openDlg($("ob"));
+  /* a chi comincia adesso si propone il sabato lungo come gli altri giorni (chi ha già i suoi dati tiene il suo) */
+  OB.wd=S.settings.wd;OB.sat=OB.existing?S.settings.sat:S.settings.wd;OB.satSet=false;OB.auth="";OB.step=0;OB.q="";obRender();openDlg($("ob"));
   if(OB.lang!==LANG)setLang(OB.lang).then(obRender);}
 
 window.myturnDebug={coLoad,coOpenTeam,coPull,coFind,coNew:()=>coNew,CO:()=>CO,BIZ:()=>BIZ,remItems,wgData,syItems,syHash,syRun:()=>syRun(),S,apply,mark,startTour,tn,t,parts:PARTS,bpLines:async(...a)=>(await bpPart()).bpLines(...a),...Object.fromEntries(["bpParse","bpNum","bpSplit"].map(n=>[n,(...a)=>PARTS.payslip[n](...a)])),

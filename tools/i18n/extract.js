@@ -21,7 +21,7 @@ while((m=re.exec(js))){const fn=m[2];let i=m.index+m[0].length,depth=1,arg=0,str
  // rotazioni pronte e turni che aggiungono (ROT e ROLE in index.html)
  "Settimana 5 + 2","Mattina e pomeriggio alternati","Rotazione settimanale 3 × 8","Ciclo continuo 2-2-2-2","In quinta","2-2-3 (Panama)","Pitman","DuPont","4 e 4","Giorno 12 h","Notte 12 h"].forEach(k=>add(k,'var'));
 (async()=>{const b=await chromium.launch();const p=await b.newPage();
-  const stat=await p.evaluate(h=>{const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll("script,style").forEach(x=>x.remove());const out=[];
+  const stat=await p.evaluate(h=>{const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll("script,style,#boot").forEach(x=>x.remove());/* #boot: avviso mostrato quando il codice non parte, quindi mai tradotto */const out=[];
     const w=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const k=n.nodeValue.trim().replace(/\s+/g," ");if(k)out.push(k);}
     d.querySelectorAll("[placeholder],[aria-label],[title],[alt]").forEach(el=>["placeholder","aria-label","title","alt"].forEach(a=>{if(el.hasAttribute(a))out.push(el.getAttribute(a));}));return out;},html);
   stat.forEach(k=>add(k,'html'));await b.close();

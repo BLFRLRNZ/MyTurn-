@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Vems pass är det här?",
 "Cosa vuol dire ogni sigla": "Vad varje förkortning betyder",
 "Sostituisci i giorni già compilati": "Ersätt dagar som redan är ifyllda",
-"Anteprima": "Förhandsvisning"
+"Anteprima": "Förhandsvisning",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Obs: just nu sparas inte dina pass på den här enheten.",
+"Non riesco a salvare su questo dispositivo.": "Jag kan inte spara på den här enheten.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "De data som sparats på den här enheten var skadade. Jag har hämtat kopian från senaste gången appen öppnades: kontrollera de dagar du senast hade ändrat.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "De data som sparats på den här enheten var skadade och det fanns ingen kopia att hämta. Med ett konto kommer de tillbaka av sig själva vid nästa synkronisering; annars kan du läsa in en kopia under {x}.",
+"Mostra tutti i pulsanti": "Visa alla knappar",
+"Mostra i pulsanti su una riga": "Visa knapparna på en rad",
+"Spezzato: {r}, {x} in tutto.": "Delat: {r}, totalt {x}.",
+"Dura {x}.": "Varar {x}.",
+"Sì, accedo": "Ja, jag loggar in",
+"No, è la prima volta": "Nej, det är första gången",
+"Voglio creare un account": "Jag vill skapa ett konto",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Utrymmet är slut eller så är sparandet blockerat: det du ändrar nu går förlorat när du stänger appen. Spara en kopia direkt."
 };

@@ -29,9 +29,14 @@ const go=p=>p.click('#obAuth [data-a=go]');const st=p=>p.textContent('#obAuth .a
   // --- A: crea l'account al primo avvio
   const A=await fresh(b,'A');await A.click('#obNext');await A.waitForTimeout(250);
   ok(/account/i.test(await A.textContent('#obTitle')),'A: dopo la lingua chiede dell\'account → '+await A.textContent('#obTitle'));
-  ok(/Continua senza account/.test(await A.textContent('#obNext')),'A: si può continuare senza account');
+  ok(await A.locator('#obBody .optlist[data-k=acct] .opt').count()===3&&!(await A.$('#obAuth')),'A: prima la domanda con tre risposte, senza modulo di accesso');
+  ok(/Avanti/.test(await A.textContent('#obNext')),'A: "Avanti" fa continuare senza account');
   await A.screenshot({path:path.join(OUT,'ob_account.png')});
-  await A.click('#obAuth [data-a=signup]');await A.waitForTimeout(150);
+  await A.click('#obBody .opt[data-v=login]');await A.waitForTimeout(150);
+  ok(await A.isVisible('#obAuthEmail')&&/Continua senza account/.test(await A.textContent('#obNext')),'A: "Sì, accedo" apre il modulo; si può ancora continuare senza account');
+  await A.click('#obBack');await A.waitForTimeout(150);ok(await A.locator('#obBody .optlist[data-k=acct] .opt').count()===3,'A: "Indietro" dal modulo torna alla domanda');
+  await A.click('#obBody .opt[data-v=signup]');await A.waitForTimeout(150);
+  ok(await A.isVisible('#obAuthPw2'),'A: "Voglio creare un account" apre la registrazione');
   await A.fill('#obAuthEmail',EM);await A.fill('#obAuthPw','corta');await A.fill('#obAuthPw2','corta');await go(A);await A.waitForTimeout(150);ok(/almeno 8/.test(await st(A)),'A: password troppo corta');
   await A.fill('#obAuthPw','password-giusta');await A.fill('#obAuthPw2','password-diversa');await go(A);await A.waitForTimeout(150);ok(/non coincidono/.test(await st(A)),'A: password diverse');
   await A.fill('#obAuthPw2','password-giusta');await go(A);await A.waitForTimeout(2500);
@@ -46,7 +51,7 @@ const go=p=>p.click('#obAuth [data-a=go]');const st=p=>p.textContent('#obAuth .a
   await A.waitForTimeout(5500);await A.evaluate(()=>myturnDebug.syRun());await A.waitForTimeout(400);
   ok(DB.items.size>=2,'server: '+DB.items.size+' elementi cifrati di A');
   // --- B: accede al primo avvio e ritrova tutto
-  const B=await fresh(b,'B');await B.click('#obNext');await B.waitForTimeout(250);
+  const B=await fresh(b,'B');await B.click('#obNext');await B.waitForTimeout(250);await B.click('#obBody .opt[data-v=login]');await B.waitForTimeout(150);
   await B.fill('#obAuthEmail',EM);await B.fill('#obAuthPw','password-sbagliata');await go(B);await B.waitForTimeout(2500);ok(/sbagliate/.test(await st(B)),'B: password sbagliata');
   await B.fill('#obAuthPw','password-giusta');await go(B);await B.waitForTimeout(6000);
   ok(!(await B.$('#ob[open]')),'B: dopo l\'accesso la configurazione si chiude da sola');

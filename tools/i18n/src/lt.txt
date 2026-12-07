@@ -907,3 +907,15 @@ Kieno tai pamainos?
 Ką reiškia kiekvienas sutrumpinimas
 Pakeisti jau užpildytas dienas
 Peržiūra
+Dėmesio: šiuo metu pamainos šiame įrenginyje neišsaugomos.
+Negaliu išsaugoti šiame įrenginyje.
+Šiame įrenginyje išsaugoti duomenys buvo sugadinti. Atkūriau paskutinio atidarymo kopiją: patikrink paskutines keistas dienas.
+Šiame įrenginyje išsaugoti duomenys buvo sugadinti ir nebuvo kopijos, kurią būtų galima atkurti. Su paskyra jie patys sugrįš per kitą sinchronizavimą; kitu atveju įkelk kopiją skiltyje {x}.
+Rodyti visus mygtukus
+Rodyti mygtukus vienoje eilutėje
+Padalyta: {r}, iš viso {x}.
+Trunka {x}.
+Taip, prisijungiu
+Ne, tai pirmas kartas
+Noriu susikurti paskyrą
+Vieta baigėsi arba išsaugojimas užblokuotas: tai, ką dabar pakeisi, dings uždarius programėlę. Iškart išsaugok kopiją.

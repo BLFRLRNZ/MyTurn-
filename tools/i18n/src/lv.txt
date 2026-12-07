@@ -907,3 +907,15 @@ Kam pieder šīs maiņas?
 Ko nozīmē katrs saīsinājums
 Aizstāt jau aizpildītās dienas
 Priekšskatījums
+Uzmanību: pašlaik maiņas šajā ierīcē netiek saglabātas.
+Nevaru saglabāt šajā ierīcē.
+Šajā ierīcē saglabātie dati bija bojāti. Atjaunoju pēdējās atvēršanas kopiju: pārbaudi pēdējās mainītās dienas.
+Šajā ierīcē saglabātie dati bija bojāti, un nebija kopijas, ko atjaunot. Ar kontu tie paši atgriezīsies nākamajā sinhronizācijā; citādi ielādē kopiju sadaļā {x}.
+Rādīt visas pogas
+Rādīt pogas vienā rindā
+Dalīta: {r}, kopā {x}.
+Ilgst {x}.
+Jā, piesakos
+Nē, šī ir pirmā reize
+Vēlos izveidot kontu
+Vieta ir beigusies vai saglabāšana ir bloķēta: tas, ko tagad mainīsi, pazudīs, aizverot lietotni. Uzreiz saglabā kopiju.

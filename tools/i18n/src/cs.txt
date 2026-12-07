@@ -907,3 +907,15 @@ U fotky: list rovně, dobře osvětlený a celý v záběru.
 Co znamená každá zkratka
 Nahradit už vyplněné dny
 Náhled
+Pozor: směny se teď do tohoto zařízení neukládají.
+Do tohoto zařízení se nedaří ukládat.
+Data uložená v tomto zařízení byla poškozená. Obnovila se kopie z posledního otevření: zkontroluj dny, které se naposledy měnily.
+Data uložená v tomto zařízení byla poškozená a nebyla k dispozici žádná kopie k obnovení. S účtem se sama vrátí při příští synchronizaci; jinak načti kopii v části {x}.
+Zobrazit všechna tlačítka
+Zobrazit tlačítka v jednom řádku
+Dělená: {r}, celkem {x}.
+Trvá {x}.
+Ano, přihlásím se
+Ne, jsem tu poprvé
+Chci si vytvořit účet
+Došlo místo nebo je ukládání zablokované: co teď změníš, se po zavření aplikace ztratí. Hned si ulož kopii.

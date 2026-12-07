@@ -1,7 +1,7 @@
 // Rete prima (senza cache HTTP, così gli aggiornamenti arrivano subito), copia salvata se sei offline.
-const CACHE = "myturn-v42";
+const CACHE = "myturn-v43";
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "countries.js", "manifest.webmanifest", "icon.svg", "fonts/pdf-Regular.ttf", "fonts/pdf-Bold.ttf", "fonts/geist.woff2", "fonts/geist-mono.woff2"])));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "app.js", "guide.js", "payslip.js", "schedule.js", "monthpdf.js", "countries.js", "manifest.webmanifest", "icon.svg", "fonts/pdf-Regular.ttf", "fonts/pdf-Bold.ttf", "fonts/geist.woff2", "fonts/geist-mono.woff2"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => e.waitUntil(

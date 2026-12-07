@@ -907,3 +907,15 @@ Pri fotke: list rovno, dobre osvetlený a celý v zábere.
 Čo znamená každá skratka
 Nahradiť už vyplnené dni
 Náhľad
+Pozor: zmeny sa teraz do tohto zariadenia neukladajú.
+Do tohto zariadenia sa nedarí ukladať.
+Údaje uložené v tomto zariadení boli poškodené. Obnovila sa kópia z posledného otvorenia: skontroluj dni, ktoré sa naposledy menili.
+Údaje uložené v tomto zariadení boli poškodené a nebola k dispozícii žiadna kópia na obnovenie. S účtom sa samy vrátia pri najbližšej synchronizácii; inak načítaj kópiu v časti {x}.
+Zobraziť všetky tlačidlá
+Zobraziť tlačidlá v jednom riadku
+Delená: {r}, spolu {x}.
+Trvá {x}.
+Áno, prihlásim sa
+Nie, som tu prvýkrát
+Chcem si vytvoriť účet
+Miesto sa minulo alebo je ukladanie zablokované: čo teraz zmeníš, sa po zatvorení aplikácie stratí. Hneď si ulož kópiu.

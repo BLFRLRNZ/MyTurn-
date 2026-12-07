@@ -907,3 +907,15 @@ Pour une photo : feuille droite, bien éclairée et entièrement dans le cadre.
 Ce que veut dire chaque sigle
 Remplacer les jours déjà remplis
 Aperçu
+Attention : en ce moment, vos postes ne sont pas enregistrés sur cet appareil.
+Impossible d'enregistrer sur cet appareil.
+Les données enregistrées sur cet appareil étaient endommagées. J'ai repris la copie de la dernière ouverture : vérifiez les derniers jours que vous aviez modifiés.
+Les données enregistrées sur cet appareil étaient endommagées et il n'y avait pas de copie à reprendre. Avec un compte, elles reviennent toutes seules à la prochaine synchronisation ; sinon, chargez une copie depuis {x}.
+Afficher tous les boutons
+Afficher les boutons sur une ligne
+Coupé : {r}, {x} au total.
+Dure {x}.
+Oui, je me connecte
+Non, c'est la première fois
+Je veux créer un compte
+L'espace est plein ou l'enregistrement est bloqué : ce que vous modifiez maintenant sera perdu à la fermeture de l'app. Enregistrez une copie tout de suite.

@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Van wie zijn de diensten?",
 "Cosa vuol dire ogni sigla": "Wat elke code betekent",
 "Sostituisci i giorni già compilati": "Al ingevulde dagen vervangen",
-"Anteprima": "Voorbeeld"
+"Anteprima": "Voorbeeld",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Let op: op dit moment worden je diensten niet op dit apparaat bewaard.",
+"Non riesco a salvare su questo dispositivo.": "Ik kan niet opslaan op dit apparaat.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "De gegevens die op dit apparaat waren bewaard, waren beschadigd. Ik heb de kopie van de laatste keer openen teruggezet: controleer de dagen die je het laatst had gewijzigd.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "De gegevens die op dit apparaat waren bewaard, waren beschadigd en er was geen kopie om terug te zetten. Met een account komen ze bij de volgende synchronisatie vanzelf terug; laad anders een kopie via {x}.",
+"Mostra tutti i pulsanti": "Alle knoppen tonen",
+"Mostra i pulsanti su una riga": "Knoppen op één rij tonen",
+"Spezzato: {r}, {x} in tutto.": "Gebroken: {r}, in totaal {x}.",
+"Dura {x}.": "Duurt {x}.",
+"Sì, accedo": "Ja, ik log in",
+"No, è la prima volta": "Nee, dit is de eerste keer",
+"Voglio creare un account": "Ik wil een account maken",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "De opslag is vol of opslaan is geblokkeerd: wat je nu wijzigt, gaat verloren als je de app sluit. Bewaar meteen een kopie."
 };

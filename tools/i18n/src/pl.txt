@@ -907,3 +907,15 @@ Czyje to zmiany?
 Co oznacza każdy skrót
 Zastąp już wypełnione dni
 Podgląd
+Uwaga: w tej chwili Twoje zmiany nie są zapisywane na tym urządzeniu.
+Nie mogę zapisać na tym urządzeniu.
+Dane zapisane na tym urządzeniu były uszkodzone. Przywrócono kopię z ostatniego otwarcia: sprawdź ostatnio zmieniane dni.
+Dane zapisane na tym urządzeniu były uszkodzone i nie było kopii do przywrócenia. Jeśli masz konto, wrócą same przy następnej synchronizacji; w przeciwnym razie wczytaj kopię w sekcji {x}.
+Pokaż wszystkie przyciski
+Pokaż przyciski w jednym rzędzie
+Dzielona: {r}, łącznie {x}.
+Trwa {x}.
+Tak, loguję się
+Nie, to pierwszy raz
+Chcę założyć konto
+Brakuje miejsca albo zapisywanie jest zablokowane: to, co teraz zmienisz, przepadnie po zamknięciu aplikacji. Zapisz kopię od razu.

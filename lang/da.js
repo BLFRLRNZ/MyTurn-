@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Hvis vagter er det?",
 "Cosa vuol dire ogni sigla": "Hvad hver forkortelse betyder",
 "Sostituisci i giorni già compilati": "Erstat dage, der allerede er udfyldt",
-"Anteprima": "Forhåndsvisning"
+"Anteprima": "Forhåndsvisning",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Bemærk: lige nu bliver dine vagter ikke gemt på denne enhed.",
+"Non riesco a salvare su questo dispositivo.": "Jeg kan ikke gemme på denne enhed.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "De data, der var gemt på denne enhed, var beskadigede. Jeg har hentet kopien fra sidste gang, appen blev åbnet: tjek de dage, du senest havde ændret.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "De data, der var gemt på denne enhed, var beskadigede, og der var ingen kopi at hente. Med en konto kommer de tilbage af sig selv ved næste synkronisering; ellers kan du indlæse en kopi under {x}.",
+"Mostra tutti i pulsanti": "Vis alle knapper",
+"Mostra i pulsanti su una riga": "Vis knapperne på én række",
+"Spezzato: {r}, {x} in tutto.": "Delt: {r}, {x} i alt.",
+"Dura {x}.": "Varer {x}.",
+"Sì, accedo": "Ja, jeg logger ind",
+"No, è la prima volta": "Nej, det er første gang",
+"Voglio creare un account": "Jeg vil oprette en konto",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Der er ikke mere plads, eller lagring er blokeret: det, du ændrer nu, går tabt, når du lukker appen. Gem en kopi med det samme."
 };

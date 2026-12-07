@@ -907,3 +907,15 @@ De quem são os turnos?
 O que significa cada sigla
 Substituir os dias já preenchidos
 Prévia
+Atenção: neste momento os turnos não estão sendo salvos neste dispositivo.
+Não consigo salvar neste dispositivo.
+Os dados salvos neste dispositivo estavam danificados. Recuperei a cópia da última abertura: confira os últimos dias que você tinha alterado.
+Os dados salvos neste dispositivo estavam danificados e não havia nenhuma cópia para recuperar. Com a conta eles voltam sozinhos na próxima sincronização; caso contrário, carregue uma cópia em {x}.
+Mostrar todos os botões
+Mostrar os botões em uma linha
+Repartido: {r}, {x} no total.
+Dura {x}.
+Sim, vou entrar
+Não, é a primeira vez
+Quero criar uma conta
+O espaço acabou ou o salvamento está bloqueado: o que você alterar agora será perdido ao fechar o app. Salve uma cópia agora mesmo.

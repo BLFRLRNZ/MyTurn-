@@ -8,7 +8,7 @@ const run=async(b,locale,seed,tag,steps)=>{const ctx=await b.newContext({viewpor
   await steps(p);console.log(tag,'errors',errs);await ctx.close();};
 (async()=>{const b=await chromium.launch();
  await run(b,'it-IT',null,'NEW-IT',async p=>{await p.screenshot({path:path.join(OUT,'ob1.png')});
-   await p.click('#obNext');await p.waitForTimeout(150);if(await p.$('#obAuth')){console.log(' account step:',await p.textContent('#obTitle'));await p.click('#obNext');await p.waitForTimeout(150);}console.log(' step2:',await p.textContent('#obTitle'));await p.screenshot({path:path.join(OUT,'ob2.png')});
+   await p.click('#obNext');await p.waitForTimeout(150);if(await p.$('#obAuth, #obBody .optlist[data-k=acct]')){console.log(' account step:',await p.textContent('#obTitle'));await p.click('#obNext');await p.waitForTimeout(150);}console.log(' step2:',await p.textContent('#obTitle'));await p.screenshot({path:path.join(OUT,'ob2.png')});
    await p.click('#obNext');await p.waitForTimeout(150);console.log(' step3:',await p.textContent('#obTitle'));await p.selectOption('#obReg','BZ');await p.selectOption('#obPat','Milano');await p.screenshot({path:path.join(OUT,'ob3.png')});
    await p.click('#obNext');await p.fill('#obWd','7');await p.fill('#obSat','5');await p.screenshot({path:path.join(OUT,'ob4.png')});
    await p.click('#obNext');await p.waitForTimeout(150);await p.screenshot({path:path.join(OUT,'ob5.png')});console.log(' summary:',(await p.innerText('.obsum')).replace(/\n/g,' '));

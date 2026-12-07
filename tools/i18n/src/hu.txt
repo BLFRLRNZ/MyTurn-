@@ -907,3 +907,15 @@ Kinek a műszakjai ezek?
 Mit jelent az egyes rövidítés
 A már kitöltött napok cseréje
 Előnézet
+Figyelem: a műszakok most nem mentődnek erre az eszközre.
+Erre az eszközre nem tudok menteni.
+Az ezen az eszközön mentett adatok megsérültek. Visszaállítottam a legutóbbi megnyitás másolatát: nézd át az utoljára módosított napokat.
+Az ezen az eszközön mentett adatok megsérültek, és nem volt visszaállítható másolat. Fiókkal a következő szinkronizáláskor maguktól visszajönnek; különben tölts be egy másolatot itt: {x}.
+Az összes gomb megjelenítése
+Gombok megjelenítése egy sorban
+Osztott: {r}, összesen {x}.
+{x} hosszú.
+Igen, bejelentkezem
+Nem, először vagyok itt
+Fiókot szeretnék létrehozni
+Elfogyott a hely, vagy a mentés le van tiltva: amit most módosítasz, az alkalmazás bezárásakor elvész. Ments azonnal egy másolatot.

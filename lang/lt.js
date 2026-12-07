@@ -1046,5 +1046,17 @@
 "Di chi sono i turni?": "Kieno tai pamainos?",
 "Cosa vuol dire ogni sigla": "Ką reiškia kiekvienas sutrumpinimas",
 "Sostituisci i giorni già compilati": "Pakeisti jau užpildytas dienas",
-"Anteprima": "Peržiūra"
+"Anteprima": "Peržiūra",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Dėmesio: šiuo metu pamainos šiame įrenginyje neišsaugomos.",
+"Non riesco a salvare su questo dispositivo.": "Negaliu išsaugoti šiame įrenginyje.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Šiame įrenginyje išsaugoti duomenys buvo sugadinti. Atkūriau paskutinio atidarymo kopiją: patikrink paskutines keistas dienas.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Šiame įrenginyje išsaugoti duomenys buvo sugadinti ir nebuvo kopijos, kurią būtų galima atkurti. Su paskyra jie patys sugrįš per kitą sinchronizavimą; kitu atveju įkelk kopiją skiltyje {x}.",
+"Mostra tutti i pulsanti": "Rodyti visus mygtukus",
+"Mostra i pulsanti su una riga": "Rodyti mygtukus vienoje eilutėje",
+"Spezzato: {r}, {x} in tutto.": "Padalyta: {r}, iš viso {x}.",
+"Dura {x}.": "Trunka {x}.",
+"Sì, accedo": "Taip, prisijungiu",
+"No, è la prima volta": "Ne, tai pirmas kartas",
+"Voglio creare un account": "Noriu susikurti paskyrą",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Vieta baigėsi arba išsaugojimas užblokuotas: tai, ką dabar pakeisi, dings uždarius programėlę. Iškart išsaugok kopiją."
 };

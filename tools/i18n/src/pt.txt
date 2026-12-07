@@ -907,3 +907,15 @@ De quem são os turnos?
 O que significa cada sigla
 Substituir os dias já preenchidos
 Pré-visualização
+Atenção: neste momento os turnos não estão a ser guardados neste dispositivo.
+Não consigo guardar neste dispositivo.
+Os dados guardados neste dispositivo estavam danificados. Recuperei a cópia da última abertura: verifique os últimos dias que tinha alterado.
+Os dados guardados neste dispositivo estavam danificados e não havia nenhuma cópia para recuperar. Com a conta voltam sozinhos na próxima sincronização; caso contrário, carregue uma cópia em {x}.
+Mostrar todos os botões
+Mostrar os botões numa linha
+Repartido: {r}, {x} no total.
+Dura {x}.
+Sim, inicio sessão
+Não, é a primeira vez
+Quero criar uma conta
+O espaço acabou ou a gravação está bloqueada: o que alterar agora perde-se ao fechar a app. Guarde já uma cópia.

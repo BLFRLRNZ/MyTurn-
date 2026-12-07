@@ -1,12 +1,12 @@
 {
-  "version": "2.16.0",
-  "date": "2026-12-02",
+  "version": "2.17.0",
+  "date": "2026-12-07",
   "notes": {
-    "it": "Nuovo: MyTurn Business, in anteprima. Da Impostazioni → Account → Gestisci crei la tua azienda, inviti le persone e prepari i turni della squadra per la settimana o per il mese; con Pubblica arrivano nel loro calendario, con una notifica. Se un'azienda ti ha invitato, entri con il codice. Il tuo calendario resta com'è.",
-    "en": "New: a preview of MyTurn Business, for now in Italian only: create your company, invite your team and publish their shifts, which land in their calendar. Other languages will follow.",
-    "fr": "Nouveau : un aperçu de MyTurn Business, pour l'instant en italien seulement : vous créez votre entreprise, invitez votre équipe et publiez ses horaires, qui arrivent dans son calendrier. Les autres langues suivront.",
-    "de": "Neu: eine Vorschau auf MyTurn Business, vorerst nur auf Italienisch: Du legst dein Unternehmen an, lädst dein Team ein und veröffentlichst die Schichten, die direkt in seinem Kalender landen. Weitere Sprachen folgen.",
-    "es": "Novedad: un adelanto de MyTurn Business, por ahora solo en italiano: creas tu empresa, invitas a tu equipo y publicas sus turnos, que llegan a su calendario. Pronto en más idiomas.",
-    "pt": "Novidade: uma pré-visualização do MyTurn Business, por agora apenas em italiano: cria a sua empresa, convida a sua equipa e publica os turnos, que chegam ao calendário de cada pessoa. Outras línguas seguem em breve."
+    "it": "Ore scritte come ore:minuti (7:30, non 7,5), una freccia per vedere tutti i turni rapidi, pulsanti più grandi e turni giusti nelle notti del cambio dell'ora.",
+    "en": "Hours shown as hours:minutes (7:30, not 7.5), an arrow to see all quick shifts, bigger buttons, and correct shifts on clock-change nights.",
+    "fr": "Heures en heures:minutes (7:30, pas 7,5), une flèche pour voir tous les postes rapides, des boutons plus grands, des postes justes au changement d'heure.",
+    "de": "Stunden als Stunden:Minuten (7:30 statt 7,5), ein Pfeil für alle Schnellschichten, größere Schaltflächen, richtige Schichten bei der Zeitumstellung.",
+    "es": "Horas como horas:minutos (7:30, no 7,5), una flecha para ver todos los turnos rápidos, botones más grandes y turnos correctos en el cambio de hora.",
+    "pt": "Horas como horas:minutos (7:30, não 7,5), uma seta para ver todos os turnos rápidos, botões maiores e turnos certos nas noites da mudança de hora."
   }
 }

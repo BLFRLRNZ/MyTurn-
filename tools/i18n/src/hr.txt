@@ -907,3 +907,15 @@ Za fotografiju: list ravno, dobro osvijetljen i cijeli u kadru.
 Što znači svaka oznaka
 Zamijeni već ispunjene dane
 Pregled
+Pozor: smjene se trenutačno ne spremaju na ovom uređaju.
+Ne mogu spremiti na ovom uređaju.
+Podaci spremljeni na ovom uređaju bili su oštećeni. Vraćena je kopija od zadnjeg otvaranja: provjeri zadnje izmijenjene dane.
+Podaci spremljeni na ovom uređaju bili su oštećeni i nije bilo kopije za vraćanje. Uz račun će se sami vratiti pri sljedećoj sinkronizaciji; inače učitaj kopiju u odjeljku {x}.
+Prikaži sve gumbe
+Prikaži gumbe u jednom redu
+Podijeljena: {r}, ukupno {x}.
+Traje {x}.
+Da, prijavljujem se
+Ne, ovo mi je prvi put
+Želim napraviti račun
+Nema više mjesta ili je spremanje blokirano: ono što sada promijeniš izgubit će se kad zatvoriš aplikaciju. Odmah spremi kopiju.

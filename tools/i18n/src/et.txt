@@ -907,3 +907,15 @@ Kelle vahetused need on?
 Mida iga lühend tähendab
 Asenda juba täidetud päevad
 Eelvaade
+Tähelepanu: praegu ei salvestata vahetusi sellesse seadmesse.
+Ma ei saa sellesse seadmesse salvestada.
+Sellesse seadmesse salvestatud andmed olid rikutud. Taastasin viimase avamise koopia: kontrolli päevi, mida viimati muutsid.
+Sellesse seadmesse salvestatud andmed olid rikutud ja taastamiseks polnud koopiat. Kontoga tulevad need järgmisel sünkroonimisel ise tagasi; muidu laadi koopia jaotisest {x}.
+Näita kõiki nuppe
+Näita nuppe ühel real
+Poolitatud: {r}, kokku {x}.
+Kestab {x}.
+Jah, login sisse
+Ei, see on esimene kord
+Soovin luua konto
+Ruum on otsas või salvestamine on blokeeritud: see, mida praegu muudad, läheb rakenduse sulgemisel kaotsi. Salvesta kohe koopia.

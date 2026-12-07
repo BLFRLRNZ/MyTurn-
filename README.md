@@ -13,9 +13,10 @@ Al primo avvio una breve procedura chiede lingua (23 lingue: italiano, inglese, 
 L'app ha due schermate, **Calendario** e **Anno**. In **Impostazioni** ci sono le scelte di base (paese e festività, lingua, aspetto, aggiornamenti); in **Strumenti** tutto ciò che riguarda il lavoro: turni rapidi, etichette, turnazione, orario e regole, ferie e permessi, banca ore, stima paga, busta paga, secondo lavoro, condivisione, esportazione nel calendario, backup e la guida.
 
 **Calendario**
-- **Inserimento rapido**: scegli un turno rapido, un'etichetta o tutti e due, e con un tocco sul giorno assegni turno ed etichetta insieme.
-- **Prossimo turno**: conto alla rovescia all'inizio e, mentre sei in turno, quanto manca alla fine.
-- **Totali del mese**: ore, ore extra, ore notturne, sabati, domeniche e festivi, ferie e permessi residui, banca ore.
+- **Inserimento rapido**: scegli un turno rapido, un'etichetta o tutti e due, e con un tocco sul giorno assegni turno ed etichetta insieme. Sul telefono i turni rapidi stanno su una riga che scorre di lato; la freccia accanto li mostra tutti insieme su più righe (la scelta resta).
+- **Prossimo turno**: conto alla rovescia all'inizio e, mentre sei in turno, quanto manca alla fine. Se l'app resta aperta, a mezzanotte "oggi" si sposta da solo.
+- **Totali del mese**: ore, ore extra, ore notturne, sabati, domeniche e festivi, ferie e permessi residui, banca ore. Le ore sono scritte come ore:minuti (7:30, non 7,5).
+- **Orari da orologio**: nelle due notti all'anno in cui cambia l'ora un turno 22–06 finisce comunque alle 06:00 e conta le ore scritte.
 - **Avvisi**: meno di 11 ore di riposo, sette giorni di fila, settimane sopra le 48 ore, ferie o permessi oltre quelli spettanti.
 - **Festività del paese** segnate in rosso, con la regione (o il cantone) e il santo patrono o una festa locale. Paesi disponibili: Italia, gli altri 26 dell'Unione Europea, Svizzera, Regno Unito, Norvegia, Islanda, San Marino, Monaco, Liechtenstein, Stati Uniti, Canada, Messico, Brasile, Argentina, Australia e Nuova Zelanda (41 paesi). Per Stati Uniti (50 stati e Washington DC), Brasile (27 stati), Canada (tutte le province, compresa Terranova e Labrador) e Australia si sceglie anche lo stato o la provincia.
 - **Vista calendario o elenco**: nell'elenco leggi note ed etichette per intero e puoi **cercare** in tutte le note e le etichette, di qualsiasi mese.
@@ -41,9 +42,10 @@ L'app ha due schermate, **Calendario** e **Anno**. In **Impostazioni** ci sono l
 - **PDF del mese** a scelta, pronto da stampare, del lavoro principale o del secondo lavoro.
 - **Esporta nel calendario**: un file .ics per Google Calendar, il Calendario di Apple e Outlook, con periodo, contenuto e promemoria a scelta. Riesportando lo stesso periodo i turni si aggiornano invece di duplicarsi.
 - **Backup**: "Salva una copia dei turni" crea un file con turni e impostazioni da tenere al sicuro; "Carica una copia" li recupera, dopo una conferma. Un pallino sul pulsante ⋯ ricorda di salvare una copia se l'ultima ha più di 30 giorni.
+- **Dati al sicuro**: se il telefono rifiuta di salvare (spazio finito, salvataggio bloccato) l'app lo dice subito e propone di salvare una copia. A ogni apertura tiene da parte i dati dell'apertura precedente: se quelli salvati si rovinano riparte da lì e lo dice. Chiede anche al telefono di non cancellare i suoi dati quando ha poco spazio.
 
 **Ore e contratto** (in Strumenti; ogni modifica si salva da sola, anche nella scheda del giorno)
-- Orario di lavoro: durata dei turni (8 ore, 6 il sabato), regole del paese (riposo minimo, media settimanale, fascia notturna) adattabili al proprio contratto, reperibilità.
+- Orario di lavoro: durata dei turni (a chi comincia si propongono 8 ore tutti i giorni, sabato compreso), regole del paese (riposo minimo, media settimanale, fascia notturna) adattabili al proprio contratto, reperibilità.
 - Ferie (giorni) e permessi (ore) che ti spettano all'anno.
 - Banca ore: ore settimanali da contratto, data di partenza e saldo iniziale.
 - Stima paga: paga oraria, maggiorazioni e indennità di reperibilità.
@@ -56,7 +58,7 @@ L'app ha due schermate, **Calendario** e **Anno**. In **Impostazioni** ci sono l
 - Paese e festività, lingua, tema automatico, chiaro o scuro, aggiornamenti.
 
 **Account, promemoria e sincronizzazione**
-- **Accesso con email e password**, anche dalla prima schermata subito dopo la lingua: si accede, si crea un account (confermato con un codice di 6 cifre via email) oppure si continua senza. Chi accede su un nuovo telefono ritrova subito turni e impostazioni e salta il resto della configurazione. "Password dimenticata?" manda un codice via email per sceglierne una nuova.
+- **Accesso con email e password**, anche dalla prima schermata subito dopo la lingua: l'app chiede "Hai già un account?" e si sceglie se accedere, creare un account (confermato con un codice di 6 cifre via email) o continuare senza. Chi accede su un nuovo telefono ritrova subito turni e impostazioni e salta il resto della configurazione. "Password dimenticata?" manda un codice via email per sceglierne una nuova.
 - La password non lascia mai il dispositivo: da essa si ricavano due chiavi diverse, una per l'accesso (l'unica che riceve il server) e una per cifrare i dati sincronizzati, che il server quindi non può leggere.
 - **Promemoria** (Strumenti → Promemoria): il telefono avvisa prima di ogni turno anche ad app chiusa, da 15 minuti a 3 ore prima, anche per il secondo lavoro e la reperibilità. Sull'iPhone serve l'app aggiunta alla schermata Home.
 - **Sincronizzazione**: fa parte dell'account e parte da sola all'accesso, non c'è niente da attivare o spegnere (per smettere si esce dall'account). Se un dispositivo ha già l'accesso ma non ha mai ricevuto la password (accessi di prima della 2.10, o password cambiata altrove), all'apertura la chiede da solo, al massimo una volta al giorno. Turni, note, etichette, busta paga e impostazioni restano uguali su tutti i dispositivi; se lo stesso giorno cambia su due dispositivi vale la modifica più recente; tema e promemoria restano di ogni dispositivo.
@@ -87,18 +89,21 @@ Con **MyTurn Business** i dati dell'azienda (persone, ruoli, turni pubblicati e 
 
 ## File
 
-- `index.html`: tutta l'app (markup, stile e codice).
+- `index.html`: la pagina (markup e stile).
+- `app.js`: il codice dell'app.
+- `guide.js`, `payslip.js`, `schedule.js`, `monthpdf.js`: Guida, lettura della busta paga, foglio dei turni e PDF del mese. Si scaricano solo quando servono (l'elenco è in `tools/parts.json`).
+- `team.js`: la sezione Squadra di MyTurn Business, scaricata solo da chi gestisce un'azienda.
 - `manifest.webmanifest`, `sw.js`, icone: installazione sul telefono e uso offline.
 - `countries.js`: regole di lavoro e festività di ogni paese, con le fonti.
-- `lang/`: le traduzioni (l'italiano è dentro `index.html`).
-- `fonts/`: il carattere incorporato nel PDF (sottoinsieme di Liberation Sans rinominato "MyTurn Sans PDF", licenza SIL Open Font License in `fonts/OFL.txt`), con latino, greco e cirillico.
 - `lang/`: le traduzioni (l'italiano è nel codice).
+- `fonts/`: i caratteri dell'app (Geist) e quello incorporato nel PDF (sottoinsieme di Liberation Sans rinominato "MyTurn Sans PDF", licenza SIL Open Font License in `fonts/OFL.txt`), con latino, greco e cirillico.
 - `vendor/`: librerie servite dal sito stesso (pdf.js per i PDF, Tesseract.js per le foto del foglio dei turni, scaricato dal workflow `.github/workflows/vendor.yml`).
 - `version.json`: l'ultima versione pubblicata.
 - `supabase/`: tabelle e funzioni del server per account e promemoria.
+- `tests/`: le prove automatiche.
 
 ## Pubblicare un aggiornamento
 
-1. Cambia `APP_VERSION` in `index.html` (per esempio da `1.2.0` a `1.3.0`).
+1. Cambia `APP_VERSION` in `app.js` (per esempio da `1.2.0` a `1.3.0`) e lo stesso numero in `index.html`, nella riga `app.js?v=…`.
 2. Metti lo stesso numero in `version.json`, con una riga di novità in `notes`.
 3. Fai il push su `main`: chi ha l'app aperta vedrà l'avviso entro mezz'ora.

@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Чии са смените?",
 "Cosa vuol dire ogni sigla": "Какво означава всяко съкращение",
 "Sostituisci i giorni già compilati": "Замени вече попълнените дни",
-"Anteprima": "Преглед"
+"Anteprima": "Преглед",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Внимание: в момента смените не се запазват на това устройство.",
+"Non riesco a salvare su questo dispositivo.": "Не мога да запазя на това устройство.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Данните, запазени на това устройство, бяха повредени. Възстанових копието от последното отваряне: провери последно променените дни.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Данните, запазени на това устройство, бяха повредени и нямаше копие за възстановяване. С профил те се връщат сами при следващото синхронизиране; иначе зареди копие от {x}.",
+"Mostra tutti i pulsanti": "Покажи всички бутони",
+"Mostra i pulsanti su una riga": "Покажи бутоните на един ред",
+"Spezzato: {r}, {x} in tutto.": "Разделена: {r}, общо {x}.",
+"Dura {x}.": "Продължава {x}.",
+"Sì, accedo": "Да, влизам",
+"No, è la prima volta": "Не, за първи път съм тук",
+"Voglio creare un account": "Искам да създам профил",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Мястото свърши или запазването е блокирано: това, което променяш сега, ще се загуби, когато затвориш приложението. Запази копие веднага."
 };

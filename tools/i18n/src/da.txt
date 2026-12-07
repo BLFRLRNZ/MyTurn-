@@ -907,3 +907,15 @@ Hvis vagter er det?
 Hvad hver forkortelse betyder
 Erstat dage, der allerede er udfyldt
 Forhåndsvisning
+Bemærk: lige nu bliver dine vagter ikke gemt på denne enhed.
+Jeg kan ikke gemme på denne enhed.
+De data, der var gemt på denne enhed, var beskadigede. Jeg har hentet kopien fra sidste gang, appen blev åbnet: tjek de dage, du senest havde ændret.
+De data, der var gemt på denne enhed, var beskadigede, og der var ingen kopi at hente. Med en konto kommer de tilbage af sig selv ved næste synkronisering; ellers kan du indlæse en kopi under {x}.
+Vis alle knapper
+Vis knapperne på én række
+Delt: {r}, {x} i alt.
+Varer {x}.
+Ja, jeg logger ind
+Nej, det er første gang
+Jeg vil oprette en konto
+Der er ikke mere plads, eller lagring er blokeret: det, du ændrer nu, går tabt, når du lukker appen. Gem en kopi med det samme.

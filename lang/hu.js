@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Kinek a műszakjai ezek?",
 "Cosa vuol dire ogni sigla": "Mit jelent az egyes rövidítés",
 "Sostituisci i giorni già compilati": "A már kitöltött napok cseréje",
-"Anteprima": "Előnézet"
+"Anteprima": "Előnézet",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Figyelem: a műszakok most nem mentődnek erre az eszközre.",
+"Non riesco a salvare su questo dispositivo.": "Erre az eszközre nem tudok menteni.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Az ezen az eszközön mentett adatok megsérültek. Visszaállítottam a legutóbbi megnyitás másolatát: nézd át az utoljára módosított napokat.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Az ezen az eszközön mentett adatok megsérültek, és nem volt visszaállítható másolat. Fiókkal a következő szinkronizáláskor maguktól visszajönnek; különben tölts be egy másolatot itt: {x}.",
+"Mostra tutti i pulsanti": "Az összes gomb megjelenítése",
+"Mostra i pulsanti su una riga": "Gombok megjelenítése egy sorban",
+"Spezzato: {r}, {x} in tutto.": "Osztott: {r}, összesen {x}.",
+"Dura {x}.": "{x} hosszú.",
+"Sì, accedo": "Igen, bejelentkezem",
+"No, è la prima volta": "Nem, először vagyok itt",
+"Voglio creare un account": "Fiókot szeretnék létrehozni",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Elfogyott a hely, vagy a mentés le van tiltva: amit most módosítasz, az alkalmazás bezárásakor elvész. Ments azonnal egy másolatot."
 };

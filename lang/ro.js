@@ -1020,5 +1020,17 @@
 "Di chi sono i turni?": "Ale cui sunt turele?",
 "Cosa vuol dire ogni sigla": "Ce înseamnă fiecare prescurtare",
 "Sostituisci i giorni già compilati": "Înlocuiește zilele deja completate",
-"Anteprima": "Previzualizare"
+"Anteprima": "Previzualizare",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Atenție: acum turele nu se salvează pe acest dispozitiv.",
+"Non riesco a salvare su questo dispositivo.": "Nu pot salva pe acest dispozitiv.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Datele salvate pe acest dispozitiv erau deteriorate. Am reluat copia de la ultima deschidere: verifică ultimele zile modificate.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Datele salvate pe acest dispozitiv erau deteriorate și nu exista nicio copie de reluat. Cu un cont, revin singure la următoarea sincronizare; altfel, încarcă o copie din {x}.",
+"Mostra tutti i pulsanti": "Arată toate butoanele",
+"Mostra i pulsanti su una riga": "Arată butoanele pe un singur rând",
+"Spezzato: {r}, {x} in tutto.": "Fracționată: {r}, {x} în total.",
+"Dura {x}.": "Durează {x}.",
+"Sì, accedo": "Da, mă conectez",
+"No, è la prima volta": "Nu, e prima dată",
+"Voglio creare un account": "Vreau să creez un cont",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Spațiul s-a terminat sau salvarea este blocată: ce modifici acum se pierde când închizi aplicația. Salvează imediat o copie."
 };

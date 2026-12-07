@@ -907,3 +907,15 @@ Pri fotografiji: list naravnost, dobro osvetljen in cel v kadru.
 Kaj pomeni vsaka oznaka
 Zamenjaj že izpolnjene dni
 Predogled
+Pozor: izmene se trenutno ne shranjujejo v to napravo.
+V to napravo ne morem shraniti.
+Podatki, shranjeni v tej napravi, so bili poškodovani. Obnovljena je kopija zadnjega odpiranja: preveri nazadnje spremenjene dni.
+Podatki, shranjeni v tej napravi, so bili poškodovani in ni bilo kopije za obnovitev. Z računom se ob naslednji sinhronizaciji vrnejo sami; sicer naloži kopijo v razdelku {x}.
+Pokaži vse gumbe
+Pokaži gumbe v eni vrstici
+Deljena: {r}, skupaj {x}.
+Traja {x}.
+Da, prijavim se
+Ne, tukaj sem prvič
+Želim ustvariti račun
+Prostora je zmanjkalo ali pa je shranjevanje blokirano: kar zdaj spremeniš, se bo ob zaprtju aplikacije izgubilo. Takoj shrani kopijo.

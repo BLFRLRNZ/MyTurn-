@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "Kenen vuoroja nämä ovat?",
 "Cosa vuol dire ogni sigla": "Mitä kukin lyhenne tarkoittaa",
 "Sostituisci i giorni già compilati": "Korvaa jo täytetyt päivät",
-"Anteprima": "Esikatselu"
+"Anteprima": "Esikatselu",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Huomio: vuoroja ei juuri nyt tallenneta tähän laitteeseen.",
+"Non riesco a salvare su questo dispositivo.": "Tähän laitteeseen ei voi tallentaa.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Tähän laitteeseen tallennetut tiedot olivat vioittuneet. Palautin viimeisimmän avauskerran kopion: tarkista viimeksi muuttamasi päivät.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Tähän laitteeseen tallennetut tiedot olivat vioittuneet, eikä palautettavaa kopiota ollut. Tilin kanssa ne palaavat itsestään seuraavassa synkronoinnissa; muussa tapauksessa lataa kopio kohdasta {x}.",
+"Mostra tutti i pulsanti": "Näytä kaikki painikkeet",
+"Mostra i pulsanti su una riga": "Näytä painikkeet yhdellä rivillä",
+"Spezzato: {r}, {x} in tutto.": "Jaettu: {r}, yhteensä {x}.",
+"Dura {x}.": "Kesto {x}.",
+"Sì, accedo": "Kyllä, kirjaudun",
+"No, è la prima volta": "Ei, tämä on ensimmäinen kerta",
+"Voglio creare un account": "Haluan luoda tilin",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Tila on loppunut tai tallennus on estetty: nyt tekemäsi muutokset katoavat, kun suljet sovelluksen. Tallenna kopio heti."
 };

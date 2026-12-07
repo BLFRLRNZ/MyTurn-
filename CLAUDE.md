@@ -14,17 +14,20 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 **MyTurn** (fino alla 2.6 si chiamava iWork, che è un marchio di Apple) è una PWA per segnare i turni di lavoro (calendario dei turni con ore, straordinari, ferie, permessi, banca ore, stima paga e altro).
 
 - **Repository:** BLFRLRNZ/MyTurn- (con il trattino finale; prima BLFRLRNZ/IWork, il vecchio indirizzo rimanda qui), pubblicato con GitHub Pages. Per le API di GitHub serve il nome esatto `BLFRLRNZ/MyTurn-`.
-- **App per iPhone e Android:** la stessa `index.html` dentro Capacitor (vedi "App per gli store").
+- **App per iPhone e Android:** la stessa pagina (`index.html` con `app.js` e le sue parti) dentro Capacitor (vedi "App per gli store").
 - **Nomi interni:** tutto usa il prefisso `myturn`: dati in `localStorage["myturn-v1"]`, altre chiavi `myturn-*`, cache `myturn-vN`, `MYTURN_I18N`, `MYTURN_COUNTRIES`, `myturnDebug`. Il nome visibile è `APP` in `index.html`.
 - **Lingue:** 23.
 - **Paesi:** 41, con le loro festività e le regole sul riposo; per Stati Uniti, Brasile, Canada, Australia e altri anche stati, province o regioni.
-- **Versione:** è in `APP_VERSION` dentro `index.html` e in `version.json`.
+- **Versione:** è in `APP_VERSION` dentro `app.js`, nella riga `app.js?v=…` di `index.html` e in `version.json`.
 
 ## File
 
 | File | Cosa contiene |
 |---|---|
-| `index.html` | Tutta l'app: HTML, CSS e JS in un unico file, senza build. |
+| `index.html` | La pagina: HTML e CSS, senza build. In fondo carica `countries.js` e `app.js?v=VERSIONE`. |
+| `app.js` | Tutto il codice dell'app (fino alla 2.16 stava dentro `index.html`). Sta dentro una funzione: niente è globale, tranne `window.myturnDebug`. |
+| `guide.js`, `payslip.js`, `schedule.js`, `monthpdf.js` | **Parti caricate quando servono** (vedi sotto): Guida, lettura della busta paga, foglio dei turni, PDF del mese. |
+| `tools/parts.json` | L'elenco delle parti. Lo leggono `tools/i18n/extract.js` e `mklang.py` (frasi da tradurre) e `tools/app/copy-web.js` (app nativa). Una parte nuova va aggiunta qui e nell'elenco di `sw.js`. |
 | `countries.js` | Profili dei paesi: festività, regioni, regole, valuta, lingua. **Generato** da `tools/countries/` (vedi sotto). |
 | `lang/xx.js` | Traduzioni: `(window.MYTURN_I18N=…)["xx"]={…}`. Le chiavi sono le frasi italiane. **Generati** da `tools/i18n/`. |
 | `fonts/pdf-*.ttf` | Font del PDF del mese, con lettere latine, greche e cirilliche (licenza OFL). |
@@ -45,7 +48,7 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 | `.github/workflows/vendor.yml` | Scarica Tesseract.js da npm e lo salva in `vendor/tesseract/` con un commit del bot. |
 | `.github/workflows/app.yml` | Su GitHub: crea i progetti nativi, compila l'app iPhone per il simulatore e l'APK Android, e fa le foto. |
 
-## Come è fatto `index.html`
+## Come è fatto il codice (`app.js`)
 
 ### Stato e salvataggio
 
@@ -56,7 +59,23 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
   - `bp["AAAA-MM"]`: numeri della busta paga.
   - `settings`: si normalizza sempre con `normSettings()`.
 - Funzioni per normalizzare: `normEntry`, `normOc`, `normJ2`, `normBp`.
+- **Copia precedente** (dalla 2.17): a ogni avvio riuscito il testo di `myturn-v1` viene copiato in `myturn-prev`. Se all'avvio `myturn-v1` non si legge più (testo rovinato, o non è un oggetto) l'app riparte da `myturn-prev`, tiene il testo rovinato in `myturn-bad` e lo dice con la barra `#ldBar` (`loadNote`, `loadTell`). Con la sincronizzazione attiva chiama `syRejoin()`: si riscarica tutto e nei conflitti vince il server, come per un dispositivo che si aggiunge.
+- **Salvataggio rifiutato** (dalla 2.17): se `localStorage.setItem` fallisce, `saveLocal` mette `saveBad` e `saveWarn()` mostra la barra `#svBar` (con "Salva una copia dei turni") e cambia la riga in fondo (`setStatus`); spariscono al primo salvataggio riuscito.
+- `keepData()` chiede una volta al browser di non cancellare i dati (`navigator.storage.persist()`; non su Firefox, che lo chiederebbe con una finestra, né nell'app nativa).
 - Per modificare i giorni si usa `apply(changes,msg)`, che permette di annullare. `changes` è una lista di `[chiave, valore|null, store?]`, dove `store` è `"oc"` o `"j2"`; se manca, vale `days`.
+
+### Avvio
+
+- In testa a `index.html` c'è l'unico script scritto nella pagina: applica il tema prima che si veda qualcosa e controlla che `app.js` e `countries.js` arrivino. Se uno dei due non arriva riprova **una volta sola** da `index.html` (segno in `sessionStorage["myturn-boot"]`); se non arriva di nuovo mette la classe `bootfail` e compare l'avviso `#boot` con "Riprova" (testo fisso in italiano e in inglese: a quel punto le traduzioni non ci sono; `tools/i18n/extract.js` lo salta).
+- `#boot` compare da solo anche dopo 9 secondi (animazione CSS, senza JavaScript) se il codice resta a metà. `app.js` lo toglie come prima cosa.
+- Se manca `window.MYTURN_COUNTRIES`, `app.js` si ferma subito: aprendo senza i paesi `normSettings` rimetterebbe "Italia" nelle impostazioni salvate.
+- Nel passaggio dalla 2.16 (tutto dentro la pagina) alla 2.17 il tentativo da `index.html` ritrova, senza rete, la pagina vecchia completa nella copia del service worker.
+
+### Ore, orari e giorno corrente
+
+- **Le ore si scrivono `ore:minuti`** (dalla 2.17): `hrs(n)` dà `7:30` per 7,5 e `0:52` per 0,87; `hmin(n)` dà la forma per le frasi ("9 h 30 min"); `numTxt(n)` resta per i numeri che non sono ore (le percentuali). Nei campi dove si scrive si usano ancora i numeri con la virgola.
+- **Gli orari seguono l'orologio** (dalla 2.17): `parts(k,e)` costruisce inizio e fine con `wall(d,minuti)` (mezzanotte del giorno più i minuti "da orologio"), così nelle notti del cambio dell'ora un turno 22–06 finisce alle 06:00. Ogni fascia porta `m` (minuti dalla mezzanotte del giorno del turno) e `h` (ore): `info()` calcola durata, ore notturne, domeniche e festivi su quelli, non sulla differenza tra due date.
+- **Il giorno che cambia** (dalla 2.17): `dayTick()` (ogni 30 secondi e quando l'app torna visibile) ridisegna tutto se `todayK()` è cambiato; chi guardava il mese o l'anno corrente passa a quello nuovo.
 
 ### Traduzioni nel codice
 
@@ -64,11 +83,22 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 - Il testo fisso dell'HTML viene tradotto da `translateDom`, quindi va scritto in italiano.
 - **Ogni nuova frase va tradotta in tutte le lingue** (vedi "Traduzioni").
 
+### Parti caricate quando servono
+
+- `part(nome,api)` in `app.js` scarica `nome.js?v=VERSIONE` la prima volta che serve e chiama `window.MyTurn<Nome>Init(K)`, come `coTeamLoad` fa con `team.js`. In `K` passano le funzioni dell'app che la parte usa; i valori che cambiano (`LANG`, `LOC`, `view`, `mode`, `BIZ`, mese della busta paga…) passano da `get`/`set`, e nella parte si scrivono `K.nome`.
+- Le quattro parti: `guide.js` (`guidePart`: `helpData`, `renderHelp`, `openHelp`), `payslip.js` (`bpPart`: `bpLines`, `bpParse`, `bpRead`; la scheda `#bp` e `renderBpCard` restano in `app.js`), `schedule.js` (`schedulePart`: tutto il foglio dei turni, `imOpen`…`imPlan`), `monthpdf.js` (`pdfPart`: `monthPdf`, `loadPdfFonts`, `fontsReady`).
+- Se la parte non si scarica (prima volta senza rete) l'app mostra "Non sono riuscito a collegarmi…" (`partFail`).
+- `myturnDebug.parts` contiene le parti già caricate; `myturnDebug.bpLines` carica da sola `payslip.js`, le altre funzioni `bp*` e `im*` funzionano dopo che la parte è stata caricata.
+- Per spostare altro codice in una parte: scegliere righe intere di `app.js`, controllare quali nomi prende da fuori e quali vengono usati da fuori, e aggiungere il file a `tools/parts.json` e all'elenco di `sw.js`.
+
 ### Schermate e pannelli
 
 - Calendario, elenco e Anno. Il pannello Strumenti (`#tl`) contiene le schede `#wh`, `#lv`, `#hb`, `#py`, `#j2`, `#bp`, `#ic`, `#hp` e le altre.
 - **Ogni nuovo `<dialog>`** va aggiunto alla lista che gestisce la chiusura toccando fuori: cerca `$("lb"),$("wh"),…].forEach(dlg=>`.
 - I pannelli si aprono con `openDlg()`, che mette il fuoco sul pannello stesso. Nessun campo deve prendere il fuoco da solo all'apertura, perché su iPhone farebbe comparire la tastiera. Un link a un'impostazione precisa usa `showField(id)`: scorre fino al campo e lo evidenzia.
+- **Turni rapidi sul telefono** (dalla 2.17): `#chips` sta su una riga che scorre di lato, con il bordo destro sfumato finché c'è altro da vedere (classe `more`, messa da `chipsFade`). La freccia `#qAll` li mostra tutti su più righe (`.cal.allchips`; la scelta resta in `myturn-chips`: `all` o `row`). `.qside` (freccia e scelta calendario/elenco) viene prima di `#chips` nella pagina perché con "tutti" è un float e la prima riga gli gira intorno. Da 600 px vanno sempre a capo.
+- **Zone di tocco** (dalla 2.17): i pulsanti sono alti almeno 44. Dove il pulsante resta più basso (schede in alto, chip, `.linkbtn`, calendario/elenco) un `::after` alto 44 allarga la zona che risponde al tocco.
+- **Primo avvio:** il passo `account` è una domanda con tre risposte (`.optlist[data-k=acct]`: `login`, `no`, `signup`); il modulo di accesso compare solo con `OB.auth`. A chi comincia si propone il sabato lungo come gli altri giorni (`OB.sat` segue `OB.wd` finché non lo si cambia, `OB.satSet`); `DEF.sat` resta 6 per i dati vecchi.
 - I pulsanti in fondo ai pannelli stanno in `.sheet>.actions`, fissati con `position:sticky;bottom:0`. Il margine sotto tiene conto della barra dell'iPhone (`env(safe-area-inset-bottom)`).
 
 ### Funzioni principali
@@ -79,20 +109,20 @@ Questo file serve a riprendere il lavoro sul progetto in una chat nuova. Va lett
 | `monthData` | Calcola i totali del mese. |
 | `payFor` | Calcola la stima paga. |
 | `yearData` | Calcola i totali dell'anno. |
-| `monthPdf(y,m,job)` | Crea il PDF del mese (`job` 2 = secondo lavoro). |
+| `monthPdf(y,m,job)` | Crea il PDF del mese (`job` 2 = secondo lavoro). In `monthpdf.js`. |
 | `icsText` | Crea il file per il calendario (.ics). |
-| `bpLines` / `bpParse` | Leggono la busta paga dal PDF. |
-| `helpData` | Contiene il testo della Guida. Alcune risposte cambiano nell'app (`NATIVE`): sveglie, widget e orologi, niente browser. |
+| `bpLines` / `bpParse` | Leggono la busta paga dal PDF. In `payslip.js`. |
+| `helpData` | In `guide.js`. Contiene il testo della Guida. Alcune risposte cambiano nell'app (`NATIVE`): sveglie, widget e orologi, niente browser. |
 | `startTour` / `tourSteps` | Avviano e descrivono il tour guidato. |
 | `ROT` / `ROLE` / `rotRole` | Rotazioni pronte della turnazione ciclica: schemi per ruolo (M, P, N da 8 ore; G, NN da 12 ore; R riposo). Ogni ruolo usa un turno rapido esistente (per orario e durata) o ne aggiunge uno (`new:X` finché non si applica). I nomi sono nella lista "values passed through variables" di `tools/i18n/extract.js`. |
-| `imRead` / `imParse` / `imPlan` | Foglio dei turni (pannello `#im`, pulsante `#importBtn` negli Strumenti). `imRead` legge il file: PDF con testo con pdf.js (`imPdfPages`), altrimenti immagine → `imOcr` (iPhone: Vision con `MyTurnNative.ocr`; altrove Tesseract, dopo `imPrep` che rende bianco e nero e toglie le righe della griglia). `imParse` trova la riga dei giorni (`imHeader`, numeri crescenti), raddrizza le foto (`imDeskew`), raggruppa le righe (`imLines`) e restituisce `{mode:"table"|"list",rows,month,legend}`; la legenda (`imLegend`) dà gli orari delle sigle. Con le foto `imRefine` rilegge le celle di ogni persona una per una. `imPlan` trasforma la riga scelta in giorni (sigla → turno rapido, riposo/ferie/permesso/malattia, orari della legenda o "ignora"). Le scelte restano in `settings.imp={who,map}`. Prove: `tests/schedule/gen.py` e `tests/schedule-import.js`. |
+| `imRead` / `imParse` / `imPlan` | In `schedule.js`. Foglio dei turni (pannello `#im`, pulsante `#importBtn` negli Strumenti). `imRead` legge il file: PDF con testo con pdf.js (`imPdfPages`), altrimenti immagine → `imOcr` (iPhone: Vision con `MyTurnNative.ocr`; altrove Tesseract, dopo `imPrep` che rende bianco e nero e toglie le righe della griglia). `imParse` trova la riga dei giorni (`imHeader`, numeri crescenti), raddrizza le foto (`imDeskew`), raggruppa le righe (`imLines`) e restituisce `{mode:"table"|"list",rows,month,legend}`; la legenda (`imLegend`) dà gli orari delle sigle. Con le foto `imRefine` rilegge le celle di ogni persona una per una. `imPlan` trasforma la riga scelta in giorni (sigla → turno rapido, riposo/ferie/permesso/malattia, orari della legenda o "ignora"). Le scelte restano in `settings.imp={who,map}`. Prove: `tests/schedule/gen.py` e `tests/schedule-import.js`. |
 | `renderYStats` | Statistiche della vista Anno (`#yStats`), con i dati in più di `yearData` (`tm/tp/tn`, `wd`, `fe`, `streak`, `wkFree`). |
 
 `window.myturnDebug` espone `remItems`, `syItems`, `syRun`, `S`, `apply`, `mark`, `startTour`, `t`, `tn`, `bpLines`, `bpParse`, `bpNum`, `holFor`, `holidays` e altre funzioni per i test.
 
 ### Festività
 
-Il motore delle festività è in `index.html`. Le regole possono essere:
+Il motore delle festività è in `app.js`. Le regole possono essere:
 - `MM-GG`, data fissa;
 - `e±N`, Pasqua cattolica più o meno N giorni;
 - `o±N`, Pasqua ortodossa;
@@ -127,8 +157,8 @@ Le opzioni sono `from`, `to`, `skip`, `obs` (`near`, `mon`, `sun`, `sat`, `move`
 
 ## Privacy e condizioni d'uso
 
-- Le pagine sono in `_bozze/`. Per pubblicarle: sostituire `[email]` (anche nei `mailto:`), spostare i quattro file nella cartella principale, mettere `LEGAL_READY=true` in `index.html` e fare un rilascio. Compaiono allora i collegamenti in Impostazioni (in fondo), nel pannello Account e nella registrazione ("Creando l'account accetti…").
-- Nell'app nativa i collegamenti puntano al sito (`SITE` in `index.html`, `https://blfrlrnz.github.io/MyTurn-/`); nella versione web sono relativi. Le pagine scelgono italiano o inglese da sole (`?lang=it|en`).
+- Le pagine sono in `_bozze/`. Per pubblicarle: sostituire `[email]` (anche nei `mailto:`), spostare i quattro file nella cartella principale, mettere `LEGAL_READY=true` in `app.js` e fare un rilascio. Compaiono allora i collegamenti in Impostazioni (in fondo), nel pannello Account e nella registrazione ("Creando l'account accetti…").
+- Nell'app nativa i collegamenti puntano al sito (`SITE` in `app.js`, `https://blfrlrnz.github.io/MyTurn-/`); nella versione web sono relativi. Le pagine scelgono italiano o inglese da sole (`?lang=it|en`).
 - Quello che le pagine promettono e il codice deve mantenere: dati solo sul dispositivo senza account; sincronizzazione cifrata; promemoria web con i turni dei prossimi 45 giorni; uscendo dall'account si cancellano indirizzo per le notifiche e promemoria futuri (`acLogout`); i promemoria passati si cancellano ogni notte (job `myturn-cleanup` di `pg_cron`, migrazione `20261112140000_pulizia_promemoria.sql`); niente cookie, statistiche, pubblicità o file da server esterni. **Se cambia uno di questi punti, va aggiornata anche l'informativa.**
 - Fornitori citati: Supabase (Supabase Pte. Ltd. e Supabase, Inc.; server a Francoforte), Brevo (Brevo SAS, Parigi), GitHub Pages, servizi push dei browser.
 
@@ -139,7 +169,7 @@ Le opzioni sono `from`, `to`, `skip`, `obs` (`near`, `mon`, `sun`, `sat`, `move`
   - **Dove si entra:** Impostazioni → Account → Gestisci, sezione "Lavora con MyTurn Business" (`#acBiz`, `acBizRender`, solo con l'account): "Crea la tua azienda" ed "Entra con un codice"; per chi è già in un'azienda "MyTurn Business" con l'azienda e "La mia azienda". La riga `#coRow` in Impostazioni compare solo a chi fa parte di un'azienda. Nella Guida (`helpData`) c'è la sezione "MyTurn Business" (4 domande) quando `BIZ` è acceso.
   - Le frasi di MyTurn Business sono **solo in italiano** (`check.py en` le elenca): si traducono con la 3.0, quando i testi saranno stabili dopo le prove con l'azienda pilota.
 - **Tappa 1 (fatta):** aziende, persone, ruoli e inviti.
-  - In `index.html` (cerca `MyTurn Business, tappa 1`): riga `#coRow` in Impostazioni → Account e pannello `#co` "La mia azienda": le mie aziende (`CO`, da `team_mine`, copia in `myturn-teams`), entrare con il codice (anteprima di cosa vede l'azienda, poi `team_join`), uscire (due tocchi), creare un'azienda. `coTeamLoad()` scarica `team.js` e gli passa le funzioni dell'app (il codice di `index.html` sta dentro una funzione, quindi niente è globale).
+  - In `app.js` (cerca `MyTurn Business, tappa 1`): riga `#coRow` in Impostazioni → Account e pannello `#co` "La mia azienda": le mie aziende (`CO`, da `team_mine`, copia in `myturn-teams`), entrare con il codice (anteprima di cosa vede l'azienda, poi `team_join`), uscire (due tocchi), creare un'azienda. `coTeamLoad()` scarica `team.js` e gli passa le funzioni dell'app (il codice di `app.js` sta dentro una funzione, quindi niente è globale).
   - In `team.js`: pannello `#tm` "Squadra": elenco delle persone (ha l'app / invitato / senza app), scheda della persona (nome, ruolo, reparto, ore a settimana, ferie e permessi annui), invito con codice di 8 caratteri e link `SITE?invito=CODICE` da condividere, togliere una persona, nome e paese dell'azienda, eliminare l'azienda (due tocchi). Il responsabile gestisce solo i dipendenti; il titolare tutto.
 - **Server** (migrazione `20261125180000_aziende.sql`): tabelle `teams`, `team_members` (chi non ha l'app ha `user_id` vuoto), `team_invites`; RLS solo in lettura (`team_role(team)`); tutte le scritture passano dalle funzioni `team_create`, `team_update`, `team_member_save`, `team_member_remove`, `team_invite`, `team_join_preview`, `team_join`, `team_leave`, `team_delete`, `team_mine`. Provate sul server vero con utenti finti dentro una transazione annullata (24 controlli). Uscendo dall'azienda la persona resta nella squadra senza account né email; l'ultimo titolare con l'app non può uscire né smettere di esserlo.
 - **Tappa 2 (fatta):** turni della squadra.
@@ -147,7 +177,7 @@ Le opzioni sono `from`, `to`, `skip`, `obs` (`near`, `mon`, `sun`, `sat`, `move`
   - Turni pronti (`brushes`, `tpl()`): quelli dell'azienda (`teams.settings.presets`, `{n,c?,t,d,t2?,d2?}`, al massimo 12; li cambia solo il titolare da "Turni pronti dell'azienda" → `renderTpl`, che la prima volta parte dai suoi turni rapidi) o, finché non ci sono, i turni rapidi di chi prepara la tabella; poi riposo, ferie, permesso, malattia, Svuota. Senza turno pronto il tocco apre la casella (`renderCell`: tipo, turni pronti da toccare, inizio, ore, spezzato, nota per la persona, "Svuota la casella").
   - Ogni modifica va in coda (`setCell` → `flush`, una chiamata dopo l'altra, a pacchi di 400) e finisce nella bozza sul server (`team_draft_set`). `PUB` = pubblicati, `DRA` = bozza, `eff()` = quello che si vede; `loadRange` carica le settimane intere dei giorni mostrati più il giorno prima (`span`). "Pubblica N modifiche" pubblica i giorni mostrati, settimana o mese (`team_publish`); lo stato dice anche se c'è bozza in altri giorni.
   - Controlli (`checks`, sui giorni mostrati): riposo minimo tra due turni (`rules.rest` del paese dell'azienda), ore di ogni settimana intera oltre la legge (`lawWeek`) e oltre il contratto (in arancione), persone minime al giorno (`teams.settings.min`, le cambia solo il titolare). Nel mese gli avvisi mostrati sono al massimo 10. "Copia la settimana prima", "Ripeti i primi 7 giorni" e "Butta la bozza" chiedono due tocchi.
-  - In `index.html` (cerca `MyTurn Business, tappa 2`): `coPull()` (dopo `coLoad`, al ritorno nell'app e ogni 5 minuti) legge i turni pubblicati della prima azienda (`team_shifts`, da 35 giorni fa) e li scrive nel calendario con il segno `co:{t,v,n?}` (tenuto da `normEntry`, icona `.cob`). `apply()` non cambia i giorni con il segno ("È un turno dell'azienda…"); nella scheda del giorno (`edCoLock`) gli orari sono bloccati e restano libere note, ore in più ed etichette (`edCommit` salva solo quelle).
+  - In `app.js` (cerca `MyTurn Business, tappa 2`): `coPull()` (dopo `coLoad`, al ritorno nell'app e ogni 5 minuti) legge i turni pubblicati della prima azienda (`team_shifts`, da 35 giorni fa) e li scrive nel calendario con il segno `co:{t,v,n?}` (tenuto da `normEntry`, icona `.cob`). `apply()` non cambia i giorni con il segno ("È un turno dell'azienda…"); nella scheda del giorno (`edCoLock`) gli orari sono bloccati e restano libere note, ore in più ed etichette (`edCommit` salva solo quelle).
   - Giorni cambiati: evidenziati per 7 giorni o finché si aprono (`coNew`, con il turno di prima: "Prima era: …"). Un giorno che la persona aveva segnato in un altro modo: nel passato resta suo (sono le ore fatte); da oggi vince l'azienda, ma "Annulla" nell'avviso lo tiene (`coKeep`) finché l'azienda non lo cambia di nuovo. Uscendo dall'azienda (`coStrip`) i giorni restano, senza segno. `coLang()` manda la lingua dell'app a `profiles.lang`, per il testo della notifica.
   - Server (migrazioni `20261125210000_turni_squadra.sql` e `20261201120000_turni_pronti.sql`): tabelle `team_shifts` (pubblicati; `version` cresce a ogni cambio) e `team_draft` (bozza; `v` vuoto = giorno da svuotare), RLS solo in lettura (i propri turni; tutto per chi gestisce; la bozza solo per chi gestisce). Funzioni: `team_draft_set` (al massimo 500 caselle, da 62 giorni fa a 400 giorni avanti; una bozza uguale al pubblicato si toglie), `team_publish` (al massimo 62 giorni; restituisce i giorni cambiati), `team_draft_discard`, `team_settings_set` (`min` e `presets`, solo il titolare), `team_shift_clean`, `team_preset_clean` e `team_notice` (solo per il server).
   - **Notifica:** `team_publish` mette una riga `kind='co'` nella tabella dei promemoria `shifts` per chi ha le notifiche attive (non per chi pubblica); parte con il cron dei promemoria (`send-reminders`, senza modifiche). Testo da `team_notice(profiles.lang)`: it, en, fr, de, es, pt; le altre lingue in inglese fino alla 3.0. Nell'app nativa niente notifica dal server (servono gli account degli store): i turni arrivano quando si apre l'app.
@@ -157,19 +187,19 @@ Le opzioni sono `from`, `to`, `skip`, `obs` (`near`, `mon`, `sun`, `sat`, `move`
 ## Server (Supabase)
 
 - Serve per **accesso** (email e password), **promemoria** (notifiche push prima dei turni) e **sincronizzazione** tra dispositivi.
-- **Accesso** (codice in `index.html`, cerca `accesso con email e password`): un solo modulo `authUI(contenitore,{mode,onDone})` usato nella schermata iniziale (`#obAuth`, passo `account` dopo la lingua, solo per chi non ha dati e non è collegato) e nel pannello Account (`#acAuth`). Modi: `login`, `signup`, `code` (conferma della registrazione), `forgot`, `fcode` (codice + nuova password). Gli id dei campi hanno il prefisso del contenitore (`obAuthEmail`, `acAuthPw`…).
+- **Accesso** (codice in `app.js`, cerca `accesso con email e password`): un solo modulo `authUI(contenitore,{mode,onDone})` usato nella schermata iniziale (`#obAuth`, passo `account` dopo la lingua, solo per chi non ha dati e non è collegato) e nel pannello Account (`#acAuth`). Modi: `login`, `signup`, `code` (conferma della registrazione), `forgot`, `fcode` (codice + nuova password). Gli id dei campi hanno il prefisso del contenitore (`obAuthEmail`, `acAuthPw`…).
   - **Una sola password** per account e cifratura. A Supabase va `authSecret(email,pw)` = PBKDF2-SHA256(pw, "myturn-login|email", 600.000) in esadecimale; la cifratura usa PBKDF2 con il sale casuale di `sync_meta`. Chi gestisce il server non può ricavare la chiave dei dati.
   - Registrazione: `/auth/v1/signup` → email "Confirm sign up" con il codice → `/auth/v1/verify` (tipo `email`, in alternativa `signup`). Accesso: `/auth/v1/token?grant_type=password`. Password dimenticata: codice con `/auth/v1/otp` (`create_user:false`, email "Magic link") → `/auth/v1/verify` → `PUT /auth/v1/user` con la nuova chiave → la copia sincronizzata viene ricreata da questo dispositivo (`syEnable(pw,true)`).
   - Dopo ogni accesso `authSync(pw)` accende la sincronizzazione. Nella schermata iniziale, se arrivano impostazioni già configurate (`setup:1`), la configurazione si chiude, il tour non parte e compare "Bentornato!".
   - Gli account creati prima della 2.10 con il solo codice via email non hanno una password: la scelgono con "Password dimenticata?". Progetto Supabase `jszgiqdylsachclshyqm` (nome mostrato nel pannello: "iwork"), organizzazione BLFRLRNZ/Team, piano gratuito, Francoforte.
 - **Email:** Supabase manda i codici (conferma della registrazione e password dimenticata) tramite Brevo (SMTP, piano gratuito: 300 email al giorno; Supabase ne permette 30 all'ora). Mittente: la Gmail del proprietario, verificata su Brevo e scritta tutta in minuscolo anche su Supabase, altrimenti Brevo rifiuta l'invio. Brevo sostituisce gli indirizzi Gmail con un suo indirizzo tecnico: per aprire a molti utenti conviene un dominio proprio. I modelli "Magic link" e "Confirm sign up" contengono solo `Il tuo codice MyTurn: {{ .Token }}` (dal telefono l'editor non permette di incollare).
-- Il collegamento sta in `index.html`, nell'oggetto `SUPA={url,key,vapid}`: indirizzo del progetto, chiave pubblica "anon" e chiave pubblica VAPID. Se è vuoto, la sezione Account e il pulsante Promemoria restano nascosti e l'app non chiama nessun server.
+- Il collegamento sta in `app.js`, nell'oggetto `SUPA={url,key,vapid}`: indirizzo del progetto, chiave pubblica "anon" e chiave pubblica VAPID. Se è vuoto, la sezione Account e il pulsante Promemoria restano nascosti e l'app non chiama nessun server.
 - Il client è scritto a mano con `fetch` (`sbFetch`, `auToken`), senza librerie. La sessione sta in `localStorage["myturn-auth"]`.
 - L'app calcola da sola i promemoria dei prossimi 45 giorni (`remItems`), già tradotti e con l'ora di invio, e li manda al server con `set_shifts` ogni volta che i dati cambiano (`mark()` → `remSync`).
 - Sul server: il job `myturn-reminders` di `pg_cron` chiama ogni minuto la funzione `send-reminders` con `pg_net`, passando il `cron_secret` letto da `app_config`. Le notifiche partono con Web Push; `sw.js` le mostra (`push`, `notificationclick`). Le risposte si vedono in `net._http_response`.
 - Le tre funzioni hanno la verifica del token spenta: controllano da sole il segreto del cron o il token dell'utente.
 - Lo strumento di Supabase annulla da solo le modifiche che chiedono una conferma (per esempio con `drop`): applicare le modifiche al database a pezzi piccoli e senza `drop`.
-- **Sincronizzazione** (codice in `index.html`, cerca `sincronizzazione tra dispositivi`; schermata `#sy`, aperta da `#syBtn` in Impostazioni → Account):
+- **Sincronizzazione** (codice in `app.js`, cerca `sincronizzazione tra dispositivi`; schermata `#sy`, aperta da `#syBtn` in Impostazioni → Account):
   - Cifratura end-to-end scelta dal proprietario: password dell'account → PBKDF2-SHA256 (600.000 giri, sale in `sync_meta`) → 512 bit: AES-GCM per i dati, HMAC per gli identificativi. La password non viene salvata; le chiavi stanno in `localStorage["myturn-sync"]`. La schermata `#sy` chiede la password dell'account (verificata con un nuovo accesso); se la copia sul server è cifrata con un'altra password propone "Ricomincia". `sync_meta.check_*` è il testo `{ok:"myturn"}` cifrato, per controllare la password.
   - Un elemento per ogni giorno (`d|AAAA-MM-GG`), reperibilità (`o|`), secondo lavoro (`j|`), busta paga (`b|AAAA-MM`) e impostazioni (`s`, senza `rem`). Sul server: `sync_items(k=HMAC, iv, data, seq)`. `seq` cresce a ogni scrittura (sequenza + trigger); ogni dispositivo chiede gli elementi con `seq` maggiore dell'ultimo visto.
   - Modifiche locali: `mark()` → `syNote()` confronta con l'impronta dell'ultimo valore sincronizzato (`myturn-syncbase`) e annota le differenze con l'ora (`myturn-syncdirty`). `syRun()` scarica, applica (vince la modifica più recente), poi manda. Parte all'apertura, quando l'app torna visibile, ogni 2 minuti e qualche secondo dopo una modifica.
@@ -185,7 +215,7 @@ Le opzioni sono `from`, `to`, `skip`, `obs` (`near`, `mon`, `sun`, `sat`, `move`
 Le fonti delle traduzioni sono in `tools/i18n/src/xx.txt`: una riga per chiave, nello stesso ordine delle chiavi di `lang/en.js`. I plurali si scrivono `altro ‖few: … ‖many: …`.
 
 ```bash
-node tools/i18n/extract.js                 # raccoglie le chiavi da index.html
+node tools/i18n/extract.js                 # raccoglie le chiavi da index.html (testo fisso), app.js, le parti e team.js
 python3 tools/i18n/check.py en             # elenca le chiavi che mancano in inglese (JSON)
 python3 tools/i18n/addkeys.py en nuove.json   # aggiunge a en.js {chiave italiana: inglese}
 # per ogni altra lingua: aggiungere le righe nuove in fondo a tools/i18n/src/xx.txt, nello stesso ordine, poi
@@ -234,6 +264,8 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 | `tests/business-team.js` | MyTurn Business, tappa 1, con un server finto e tre account: in italiano "Lavora con MyTurn Business" in Gestisci (430 e 320 px), i 5 tocchi lo spengono e lo riaccendono, in inglese spento finché non lo si accende, il titolare crea l'azienda e invita, il dipendente entra dal link (con l'anteprima di cosa vede l'azienda) ed esce, il responsabile non cambia i ruoli, codici sbagliati, senza account, ultimo titolare, 320 px chiaro e scuro. Il server finto (stesse regole delle funzioni `team_*`) è in `tests/business-fake.js` | sì |
 | `tests/business-shifts.js` | MyTurn Business, tappa 2: tabella della settimana a 1280 px, turni pronti, bozza, avvisi su riposo, ore e persone minime, casella con nota, Pubblica e notifica; il dipendente riceve i turni (segno, scheda bloccata, sua nota, giorni già segnati con Annulla, giorno passato non toccato), cambio con "Prima era", butta la bozza, copia la settimana, il responsabile, uscita dall'azienda; telefono a 430 e 320 px, anche scuro; turni pronti dell'azienda (scritti dal titolare, usati dal responsabile, anche spezzati); il mese a 1280 e 1000 px (sigle, ripeti i primi 7 giorni, avvisi, Pubblica il mese), a 900 px si torna alla settimana | sì |
 | `tests/sql/run.sh` | Le migrazioni del server su un Postgres 16 locale (schema `auth` finto, ruoli come Supabase), senza toccare il server vero. `tests/sql/turni-squadra.sql`: 31 controlli sulle funzioni della tappa 2; `tests/sql/turni-pronti.sql`: 15 sui turni pronti dell'azienda | no |
+| `tests/time-and-data.js` | Notti del cambio dell'ora (Italia e New York, anche turno spezzato e reperibilità), giorno che cambia con l'app aperta (anche a Capodanno e nella vista Anno), salvataggio rifiutato dal telefono, dati salvati rovinati con e senza copia precedente e con la sincronizzazione, richiesta di conservare i dati (41 controlli) | sì |
+| `tests/startup.js` | Avvio: codice che non arriva (un solo tentativo in più, poi l'avviso con "Riprova"), codice che resta a metà (avviso dopo 9 secondi), paesi che non arrivano (l'app non parte e il paese salvato non cambia), 320 px scuro (17 controlli) | sì |
 | `tests/sync.js` | Sincronizzazione tra due dispositivi con un server finto: password, unione, conflitti, cancellazioni, password dimenticata, niente in chiaro sul server | sì |
 
 - Le buste paga di prova sono in `tests/payslip/`. Si rigenerano con `gen.py`, `gen2.py` e `gen3.py`, che usano reportlab e pypdf.
@@ -241,7 +273,7 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 
 ## Rilascio
 
-1. Aumentare `APP_VERSION` in `index.html` e `version` in `version.json`, scrivendo le note in it, en, fr, de, es e pt.
+1. Aumentare `APP_VERSION` in `app.js`, lo stesso numero nella riga `app.js?v=…` di `index.html` e `version` in `version.json`, scrivendo le note in it, en, fr, de, es e pt.
 2. Cambiare `myturn-vN` in `sw.js` in `myturn-v(N+1)`.
 3. Se cambia qualcosa che l'utente vede, aggiornare il `README.md`.
 4. Lanciare i test che riguardano la modifica e controllare gli screenshot.
@@ -276,3 +308,4 @@ I test usano Playwright, che è già installato. Alcuni test leggono file con `f
 | 2.14 | Festività di 51 stati USA, 27 stati del Brasile e di Terranova e Labrador; nell'app la Guida spiega sveglie, widget e orologi; app per orologi Wear OS |
 | 2.15 | Lettura del foglio dei turni da PDF o foto (sul dispositivo: pdf.js, Tesseract.js, Vision su iPhone); su iPhone Live Activity (Dynamic Island e schermata di blocco), Siri e Comandi, tasto nel Centro di Controllo |
 | 2.16 | MyTurn Business in anteprima, solo in italiano: aziende, persone e inviti; turni della squadra per settimana o per mese, turni pronti dell'azienda, Pubblica con notifica, turni dell'azienda nel calendario del dipendente |
+| 2.17 | Il codice esce dalla pagina (`app.js` e quattro parti caricate quando servono); ore scritte come ore:minuti; orari che seguono l'orologio nelle notti del cambio dell'ora; "oggi" che cambia da solo a mezzanotte; avviso se il salvataggio fallisce e copia precedente dei dati; freccia per vedere tutti i turni rapidi; pulsanti alti 44; primo avvio con la domanda "Hai già un account?" e sabato lungo come gli altri giorni |

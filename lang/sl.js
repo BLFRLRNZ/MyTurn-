@@ -1046,5 +1046,17 @@
 "Di chi sono i turni?": "Čigave so te izmene?",
 "Cosa vuol dire ogni sigla": "Kaj pomeni vsaka oznaka",
 "Sostituisci i giorni già compilati": "Zamenjaj že izpolnjene dni",
-"Anteprima": "Predogled"
+"Anteprima": "Predogled",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Pozor: izmene se trenutno ne shranjujejo v to napravo.",
+"Non riesco a salvare su questo dispositivo.": "V to napravo ne morem shraniti.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Podatki, shranjeni v tej napravi, so bili poškodovani. Obnovljena je kopija zadnjega odpiranja: preveri nazadnje spremenjene dni.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Podatki, shranjeni v tej napravi, so bili poškodovani in ni bilo kopije za obnovitev. Z računom se ob naslednji sinhronizaciji vrnejo sami; sicer naloži kopijo v razdelku {x}.",
+"Mostra tutti i pulsanti": "Pokaži vse gumbe",
+"Mostra i pulsanti su una riga": "Pokaži gumbe v eni vrstici",
+"Spezzato: {r}, {x} in tutto.": "Deljena: {r}, skupaj {x}.",
+"Dura {x}.": "Traja {x}.",
+"Sì, accedo": "Da, prijavim se",
+"No, è la prima volta": "Ne, tukaj sem prvič",
+"Voglio creare un account": "Želim ustvariti račun",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Prostora je zmanjkalo ali pa je shranjevanje blokirano: kar zdaj spremeniš, se bo ob zaprtju aplikacije izgubilo. Takoj shrani kopijo."
 };

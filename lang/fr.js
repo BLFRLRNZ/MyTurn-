@@ -992,5 +992,17 @@
 "Di chi sono i turni?": "À qui sont ces postes ?",
 "Cosa vuol dire ogni sigla": "Ce que veut dire chaque sigle",
 "Sostituisci i giorni già compilati": "Remplacer les jours déjà remplis",
-"Anteprima": "Aperçu"
+"Anteprima": "Aperçu",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Attention : en ce moment, vos postes ne sont pas enregistrés sur cet appareil.",
+"Non riesco a salvare su questo dispositivo.": "Impossible d'enregistrer sur cet appareil.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Les données enregistrées sur cet appareil étaient endommagées. J'ai repris la copie de la dernière ouverture : vérifiez les derniers jours que vous aviez modifiés.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Les données enregistrées sur cet appareil étaient endommagées et il n'y avait pas de copie à reprendre. Avec un compte, elles reviennent toutes seules à la prochaine synchronisation ; sinon, chargez une copie depuis {x}.",
+"Mostra tutti i pulsanti": "Afficher tous les boutons",
+"Mostra i pulsanti su una riga": "Afficher les boutons sur une ligne",
+"Spezzato: {r}, {x} in tutto.": "Coupé : {r}, {x} au total.",
+"Dura {x}.": "Dure {x}.",
+"Sì, accedo": "Oui, je me connecte",
+"No, è la prima volta": "Non, c'est la première fois",
+"Voglio creare un account": "Je veux créer un compte",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "L'espace est plein ou l'enregistrement est bloqué : ce que vous modifiez maintenant sera perdu à la fermeture de l'app. Enregistrez une copie tout de suite."
 };

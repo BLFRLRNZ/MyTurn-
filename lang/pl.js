@@ -1046,5 +1046,17 @@
 "Di chi sono i turni?": "Czyje to zmiany?",
 "Cosa vuol dire ogni sigla": "Co oznacza każdy skrót",
 "Sostituisci i giorni già compilati": "Zastąp już wypełnione dni",
-"Anteprima": "Podgląd"
+"Anteprima": "Podgląd",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Uwaga: w tej chwili Twoje zmiany nie są zapisywane na tym urządzeniu.",
+"Non riesco a salvare su questo dispositivo.": "Nie mogę zapisać na tym urządzeniu.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Dane zapisane na tym urządzeniu były uszkodzone. Przywrócono kopię z ostatniego otwarcia: sprawdź ostatnio zmieniane dni.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Dane zapisane na tym urządzeniu były uszkodzone i nie było kopii do przywrócenia. Jeśli masz konto, wrócą same przy następnej synchronizacji; w przeciwnym razie wczytaj kopię w sekcji {x}.",
+"Mostra tutti i pulsanti": "Pokaż wszystkie przyciski",
+"Mostra i pulsanti su una riga": "Pokaż przyciski w jednym rzędzie",
+"Spezzato: {r}, {x} in tutto.": "Dzielona: {r}, łącznie {x}.",
+"Dura {x}.": "Trwa {x}.",
+"Sì, accedo": "Tak, loguję się",
+"No, è la prima volta": "Nie, to pierwszy raz",
+"Voglio creare un account": "Chcę założyć konto",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Brakuje miejsca albo zapisywanie jest zablokowane: to, co teraz zmienisz, przepadnie po zamknięciu aplikacji. Zapisz kopię od razu."
 };

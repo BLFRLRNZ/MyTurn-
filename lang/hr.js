@@ -1009,5 +1009,17 @@
 "Di chi sono i turni?": "Čije su ovo smjene?",
 "Cosa vuol dire ogni sigla": "Što znači svaka oznaka",
 "Sostituisci i giorni già compilati": "Zamijeni već ispunjene dane",
-"Anteprima": "Pregled"
+"Anteprima": "Pregled",
+"Attenzione: adesso i turni non vengono salvati su questo dispositivo.": "Pozor: smjene se trenutačno ne spremaju na ovom uređaju.",
+"Non riesco a salvare su questo dispositivo.": "Ne mogu spremiti na ovom uređaju.",
+"I dati salvati su questo dispositivo erano rovinati. Ho ripreso la copia dell'ultima apertura: controlla gli ultimi giorni che avevi cambiato.": "Podaci spremljeni na ovom uređaju bili su oštećeni. Vraćena je kopija od zadnjeg otvaranja: provjeri zadnje izmijenjene dane.",
+"I dati salvati su questo dispositivo erano rovinati e non c'era una copia da riprendere. Con l'account tornano da soli alla prossima sincronizzazione; altrimenti carica una copia da {x}.": "Podaci spremljeni na ovom uređaju bili su oštećeni i nije bilo kopije za vraćanje. Uz račun će se sami vratiti pri sljedećoj sinkronizaciji; inače učitaj kopiju u odjeljku {x}.",
+"Mostra tutti i pulsanti": "Prikaži sve gumbe",
+"Mostra i pulsanti su una riga": "Prikaži gumbe u jednom redu",
+"Spezzato: {r}, {x} in tutto.": "Podijeljena: {r}, ukupno {x}.",
+"Dura {x}.": "Traje {x}.",
+"Sì, accedo": "Da, prijavljujem se",
+"No, è la prima volta": "Ne, ovo mi je prvi put",
+"Voglio creare un account": "Želim napraviti račun",
+"Lo spazio è finito o il salvataggio è bloccato: quello che cambi adesso si perde quando chiudi l'app. Salva subito una copia.": "Nema više mjesta ili je spremanje blokirano: ono što sada promijeniš izgubit će se kad zatvoriš aplikaciju. Odmah spremi kopiju."
 };
